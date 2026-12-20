@@ -89,6 +89,8 @@ fun PlayerOverlay(
     supportedDvProfiles: List<DvProfileInfo> = emptyList(),
     currentVideoDecoderName: String,
     playbackSpeed: Float = 1.0f,
+    errorText: String? = null,
+    streamUrl: String? = null,
 ) {
     Box(
         modifier = Modifier
@@ -138,6 +140,19 @@ fun PlayerOverlay(
 
             Spacer(modifier = Modifier.height(12.dp))
 
+            if (!errorText.isNullOrBlank()) {
+                Text(
+                    text = errorText,
+                    color = Color(0xFFFF6B6B),
+                    fontSize = 13.sp,
+                    lineHeight = 16.sp
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+            if (!streamUrl.isNullOrBlank()) {
+                Text(text = streamUrl, color = Color.LightGray, fontSize = 11.sp, maxLines = 2)
+                Spacer(modifier = Modifier.height(8.dp))
+            }
             if(isTunnelingSafe) Text(
                 text = stringResource(R.string.tunneling_mode),
                 color = Color.White,

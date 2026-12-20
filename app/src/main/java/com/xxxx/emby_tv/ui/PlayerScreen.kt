@@ -313,6 +313,8 @@ fun PlayerScreen(
     var showMenu by remember { mutableStateOf(false) }
     // Fork: Emby-style on-screen controls
     var osdVisible by remember { mutableStateOf(false) }
+    // Fork: last playback error, shown in "Playback info" so failures are not silent
+    var lastPlayerError by remember { mutableStateOf<String?>(null) }
     var osdInteraction by remember { mutableStateOf(0L) }
     var menuInitialTab by remember { mutableStateOf<String?>(null) }
     val osdPlayFocusRequester = remember { FocusRequester() }
@@ -1791,6 +1793,17 @@ fun PlayerScreen(
 
             override fun onPlayerError(error: PlaybackException) {
                 Log.e("PlayerScreen", "播放器错误: ${error.message}", error)
+                val chain = generateSequence<Throwable>(error) { it.cause }
+                    .take(5)
+                    .mapNotNull { t -> "${t.javaClass.simpleName}: ${t.message ?: ""}".take(160) }
+                    .joinToString("\n")
+                lastPlayerError = "${error.errorCodeName}\n$chain"
+                scope.launch {
+                    android.widget.Toast.makeText(
+                        context, "${error.errorCodeName}: ${error.cause?.message ?: error.message ?: ""}".take(200),
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
                 val causeMsg = error.cause?.message ?: ""
                 if (causeMsg.contains("SOCKS", ignoreCase = true) ||
                     causeMsg.contains("Proxy", ignoreCase = true) ||
@@ -2127,7 +2140,9 @@ fun PlayerScreen(
                     downloadSpeed = downloadSpeed,
                     supportedDvProfiles = supportedDvProfiles,
                     currentVideoDecoderName = currentVideoDecoderName,
-                    playbackSpeed = playbackSpeed
+                    playbackSpeed = playbackSpeed,
+                    errorText = lastPlayerError,
+                    streamUrl = videoUrl?.substringBefore("?")
                 )
 
             }
