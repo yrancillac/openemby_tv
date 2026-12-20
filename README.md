@@ -38,7 +38,7 @@ This list grows with each release. Details per version: [CHANGELOG-fork.md](CHAN
 - The **Menu** key still opens the full player menu, which can now open directly on the tab chosen from the controls.
 
 ### Browsing
-- **Long-press menu on media cards** (home, libraries, search, episodes), like the official app: play / resume / play from beginning, open, go to series, mark played or unplayed, add to or remove from favorites, remove from Continue Watching, **delete** (with confirmation; needs the "Allow media deletion" permission in Emby).
+- **Long-press menu on media cards** (home, libraries, search, episodes), like the official app: play / resume / play from beginning, open, go to series, mark played or unplayed, add to or remove from favorites, remove from Continue Watching, **delete** (with confirmation; needs the "Allow media deletion" permission in Emby). The **Menu** key on a card opens the same menu.
 
 ### Look
 - New app icon (adaptive icon, sharp at any size) and new TV banner.

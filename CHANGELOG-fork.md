@@ -1,4 +1,9 @@
-OpenEmby YaYa 2.0.30-yaya.3
+OpenEmby YaYa 2.0.30-yaya.4
+
+- Long press fixed for real: the card now handles the OK key itself, so releasing it after a long press only opens the menu and never starts playback.
+- The Menu key on a media card also opens the item menu, like the official app.
+
+2.0.30-yaya.3
 
 - Long-press menu: releasing the OK key no longer starts the media; the menu stays open.
 - Long-press menu: Delete is always offered (the server refuses it if the user lacks the "Allow media deletion" permission).

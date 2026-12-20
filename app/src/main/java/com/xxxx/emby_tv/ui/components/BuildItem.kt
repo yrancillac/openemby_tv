@@ -31,6 +31,10 @@ import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Modifier
@@ -40,12 +44,15 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.Dp
 
 import com.xxxx.emby_tv.R
 import com.xxxx.emby_tv.Utils
 import com.xxxx.emby_tv.data.model.BaseItemDto
+
+private const val LONG_PRESS_MS = 500L
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -75,10 +82,14 @@ fun BuildItem(
     // Construct Image URL using Utils.getImageUrl
     val imageUrl = Utils.getImageUrl(serverUrl, item, isShowImg17)
 
+    // Fork: OK-key long press handled here instead of Surface(onLongClick): on some TVs the
+    // Surface still fired onClick when the key was released, which started playback.
+    var okDownAt by remember { mutableStateOf(0L) }
+    var longPressFired by remember { mutableStateOf(false) }
+
     // TV 端核心组件：Surface 自动处理焦点缩放、边框和点击
     Surface(
         onClick = onItemClick,
-        onLongClick = onLongClick,
         shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(12.dp)),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(
@@ -103,6 +114,47 @@ fun BuildItem(
             //兼容移动端点击  TODO：移除
             // .clickable(interactionSource = null, onClick = onItemClick)
             .wrapContentHeight()
+            .onPreviewKeyEvent { keyEvent ->
+                if (onLongClick == null) return@onPreviewKeyEvent false
+                val isOk = keyEvent.key == Key.DirectionCenter || keyEvent.key == Key.Enter ||
+                    keyEvent.key == Key.NumPadEnter
+                if (keyEvent.key == Key.Menu && keyEvent.type == KeyEventType.KeyDown) {
+                    // Menu key opens the item menu too, like the official app
+                    onLongClick()
+                    return@onPreviewKeyEvent true
+                }
+                if (!isOk) return@onPreviewKeyEvent false
+                when (keyEvent.type) {
+                    KeyEventType.KeyDown -> {
+                        if (keyEvent.nativeKeyEvent.repeatCount == 0) {
+                            okDownAt = System.currentTimeMillis()
+                            longPressFired = false
+                        } else if (!longPressFired &&
+                            System.currentTimeMillis() - okDownAt >= LONG_PRESS_MS
+                        ) {
+                            longPressFired = true
+                            onLongClick()
+                        }
+                        true
+                    }
+                    KeyEventType.KeyUp -> {
+                        val held = System.currentTimeMillis() - okDownAt
+                        if (okDownAt == 0L) {
+                            // Release of a press that started elsewhere (e.g. in a closed dialog)
+                        } else if (longPressFired) {
+                            // Long press already handled: the release must not click
+                        } else if (held >= LONG_PRESS_MS) {
+                            onLongClick()
+                        } else {
+                            onItemClick()
+                        }
+                        okDownAt = 0L
+                        longPressFired = false
+                        true
+                    }
+                    else -> false
+                }
+            }
             .onKeyEvent { keyEvent ->
                 if (onMenuClick != null && keyEvent.type == KeyEventType.KeyDown) {
                     when (keyEvent.key) {
