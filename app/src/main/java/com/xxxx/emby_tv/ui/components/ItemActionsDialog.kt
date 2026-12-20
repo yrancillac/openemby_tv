@@ -199,12 +199,15 @@ fun ItemActionsDialog(
             modifier = Modifier
                 .fillMaxSize()
                 .onPreviewKeyEvent { event ->
-                    if (event.type == KeyEventType.KeyDown) {
+                    if (keyPressedInMenu) return@onPreviewKeyEvent false
+                    if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0) {
+                        // First fresh key press inside the menu: from now on keys work normally
                         keyPressedInMenu = true
                         false
                     } else {
-                        // Swallow the release of the long press that opened the menu
-                        !keyPressedInMenu
+                        // Auto-repeats and the release of the held OK key that opened the menu
+                        // must not reach the focused action (it used to start playback)
+                        true
                     }
                 },
             contentAlignment = Alignment.CenterEnd
