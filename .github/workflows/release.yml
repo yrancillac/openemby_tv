@@ -73,4 +73,4 @@ jobs:
           APK="OpenEmby-YaYa-${VERSION%%-yaya*}.apk"
           cp app/build/outputs/apk/release/app-release.apk "$APK"
           NOTES="CHANGELOG-fork.md"
-          gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "OpenEmby YaYa ${TAG#v}" --notes-file "$NOTES"
+          gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "OpenEmby YaYa ${VERSION%%-yaya*}" --notes-file "$NOTES"

@@ -100,7 +100,7 @@ fun TopStatusBar(
                 }
 
                 Text(
-                    text ="OpenEmby TV "+ currentVersion,
+                    text = "OpenEmby YaYa " + com.xxxx.emby_tv.ui.viewmodel.displayVersion(currentVersion),
                     color = Color.White,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
@@ -108,7 +108,7 @@ fun TopStatusBar(
 
                 if (needUpdate) {
                     Text(
-                        text = " ( ${stringResource(R.string.new_version_available, newVersion)} )",
+                        text = " ( ${stringResource(R.string.new_version_available, com.xxxx.emby_tv.ui.viewmodel.displayVersion(newVersion))} )",
                         color = MaterialTheme.colorScheme.secondary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold

@@ -1,3 +1,7 @@
+OpenEmby YaYa 2.0.30-yaya.6
+
+- The internal build number (-yaya.N) is no longer shown in the app, the update screen or the release title; it is only used to detect updates.
+
 OpenEmby YaYa 2.0.30-yaya.5
 
 - Long-press menu: held-key auto-repeats no longer trigger Play when the OK key is released; the menu stays open.

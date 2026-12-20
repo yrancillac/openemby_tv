@@ -127,7 +127,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
 
                 newVersion = tagName
-                updateLog = body
+                updateLog = displayVersion(body)
 
             } catch (e: Exception) {
                 ErrorHandler.logError("MainViewModel", "操作失败", e)
@@ -142,6 +142,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         repository.logout()
     }
 }
+
+/** Fork build suffix ("-yaya.N") is kept internally for the updater but hidden on screen. */
+private val forkBuildSuffix = Regex("-yaya\\.\\d+")
+fun displayVersion(version: String): String = version.replace(forkBuildSuffix, "")
 
 // 扩展函数
 private fun com.google.gson.JsonObject.safeGetString(key: String): String? {

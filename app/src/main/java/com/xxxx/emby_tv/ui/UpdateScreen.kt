@@ -120,13 +120,13 @@ fun UpdateScreen(
                         .fillMaxWidth()
                 ) {
                     Text(
-                        text = stringResource(R.string.current_version, mainViewModel.currentVersion),
+                        text = stringResource(R.string.current_version, com.xxxx.emby_tv.ui.viewmodel.displayVersion(mainViewModel.currentVersion)),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = stringResource(R.string.latest_version, mainViewModel.newVersion),
+                        text = stringResource(R.string.latest_version, com.xxxx.emby_tv.ui.viewmodel.displayVersion(mainViewModel.newVersion)),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
