@@ -398,4 +398,27 @@
     <string name="fork_max_quality">Max streaming quality</string>
     <string name="fork_quality_original">Original (no limit)</string>
     <string name="fork_quality_mbps">%1$d Mbps</string>
+    <string name="osd_ends_at">Ends at %1$s</string>
+    <string name="osd_previous">Previous</string>
+    <string name="osd_next">Next</string>
+    <string name="osd_rewind">Back 10 s</string>
+    <string name="osd_forward">Forward 30 s</string>
+    <string name="osd_play_pause">Play / Pause</string>
+    <string name="osd_favorite">Favorite</string>
+    <string name="osd_stats">Playback info</string>
+    <string name="osd_settings">Settings</string>
+    <string name="item_action_play">Play</string>
+    <string name="item_action_resume">Resume</string>
+    <string name="item_action_play_from_start">Play from beginning</string>
+    <string name="item_action_open">Open</string>
+    <string name="item_action_go_to_series">Go to series</string>
+    <string name="item_action_mark_played">Mark played</string>
+    <string name="item_action_mark_unplayed">Mark unplayed</string>
+    <string name="item_action_add_favorite">Add to favorites</string>
+    <string name="item_action_remove_favorite">Remove from favorites</string>
+    <string name="item_action_hide_resume">Remove from Continue Watching</string>
+    <string name="item_action_delete">Delete</string>
+    <string name="item_action_delete_confirm">Delete this item from the server? The file will be removed from disk.</string>
+    <string name="item_action_done">Done</string>
+    <string name="item_action_failed">Action failed</string>
 </resources>

@@ -666,6 +666,27 @@ object EmbyApi {
     }
 
     /**
+     * Fork: simple POST actions used by the long-press item menu
+     * (mark played/unplayed, hide from Continue Watching, delete).
+     */
+    suspend fun postAction(
+        context: Context,
+        serverUrl: String,
+        apiKey: String,
+        deviceId: String,
+        path: String
+    ): Boolean {
+        return try {
+            val sep = if (path.contains("?")) "&" else "?"
+            httpStream(context, serverUrl, apiKey, deviceId, "$path${sep}X-Emby-Token=$apiKey", "POST", null) { _ -> Unit }
+            true
+        } catch (e: Exception) {
+            ErrorHandler.logError("EmbyApi", "action failed: $path", e)
+            false
+        }
+    }
+
+    /**
      * 取消收藏
      */
     suspend fun removeFromFavorites(

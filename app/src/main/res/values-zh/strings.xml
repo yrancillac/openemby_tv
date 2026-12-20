@@ -398,4 +398,27 @@
     <string name="fork_max_quality">最大串流质量</string>
     <string name="fork_quality_original">原画（不限制）</string>
     <string name="fork_quality_mbps">%1$d Mbps</string>
+    <string name="osd_ends_at">%1$s 结束</string>
+    <string name="osd_previous">上一集</string>
+    <string name="osd_next">下一集</string>
+    <string name="osd_rewind">后退 10 秒</string>
+    <string name="osd_forward">前进 30 秒</string>
+    <string name="osd_play_pause">播放 / 暂停</string>
+    <string name="osd_favorite">收藏</string>
+    <string name="osd_stats">播放信息</string>
+    <string name="osd_settings">设置</string>
+    <string name="item_action_play">播放</string>
+    <string name="item_action_resume">继续播放</string>
+    <string name="item_action_play_from_start">从头播放</string>
+    <string name="item_action_open">打开</string>
+    <string name="item_action_go_to_series">前往剧集</string>
+    <string name="item_action_mark_played">标记为已看</string>
+    <string name="item_action_mark_unplayed">标记为未看</string>
+    <string name="item_action_add_favorite">加入收藏</string>
+    <string name="item_action_remove_favorite">取消收藏</string>
+    <string name="item_action_hide_resume">从继续观看中移除</string>
+    <string name="item_action_delete">删除</string>
+    <string name="item_action_delete_confirm">从服务器删除此项目？文件将从磁盘中移除。</string>
+    <string name="item_action_done">完成</string>
+    <string name="item_action_failed">操作失败</string>
 </resources>

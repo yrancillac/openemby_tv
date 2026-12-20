@@ -98,6 +98,21 @@ fun HomeScreen(
         )
     }
 
+    // Fork: long-press menu
+    var actionItem by remember { mutableStateOf<BaseItemDto?>(null) }
+    actionItem?.let { target ->
+        com.xxxx.emby_tv.ui.components.ItemActionsDialog(
+            item = target,
+            onDismiss = { actionItem = null },
+            onPlay = { item, fromStart ->
+                val pos = if (fromStart) 0L else (item.userData?.playbackPositionTicks ?: 0L)
+                navController.navigate("player/${item.id}?position=$pos")
+            },
+            onOpen = { id -> navController.navigate("series/$id") },
+            onChanged = { homeViewModel.loadData() }
+        )
+    }
+
     fun goPlay(item: BaseItemDto) {
         val id = item.id ?: ""
         val userData = item.userData
@@ -177,7 +192,8 @@ fun HomeScreen(
                             isContinueWatching = true,
                             serverUrl = serverUrl,
                             onItemSelected = { item -> goPlay(item) },
-                            onMenuPressed = { showMenu = true }
+                            onMenuPressed = { showMenu = true },
+                            onItemLongPressed = { actionItem = it }
                         )
                     }
                 }
@@ -191,7 +207,8 @@ fun HomeScreen(
                             isShowImg17 = true,
                             serverUrl = serverUrl,
                             onItemSelected = { item -> goPlay(item) },
-                            onMenuPressed = { showMenu = true }
+                            onMenuPressed = { showMenu = true },
+                            onItemLongPressed = { actionItem = it }
                         )
                     }
                 }
@@ -219,7 +236,8 @@ fun HomeScreen(
                                 goPlay(item)
                             }
                         },
-                        onMenuPressed = { showMenu = true }
+                        onMenuPressed = { showMenu = true },
+                        onItemLongPressed = { actionItem = it }
                     )
                 }
             }
@@ -241,6 +259,7 @@ private fun MediaSection(
     serverUrl: String,
     onItemSelected: (BaseItemDto) -> Unit,
     onMenuPressed: () -> Unit,
+    onItemLongPressed: ((BaseItemDto) -> Unit)? = null,
 ) {
     val maxLength = when {
         isMyLibrary -> 194.dp
@@ -305,6 +324,7 @@ private fun MediaSection(
                         serverUrl = serverUrl,
                         onItemClick = { onItemSelected(item) },
                         onMenuClick = { onMenuPressed() },
+                        onLongClick = onItemLongPressed?.let { cb -> { cb(item) } },
                     )
                 }
             }

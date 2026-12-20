@@ -44,8 +44,23 @@ fun LibraryScreen(
     type: String,
     libraryViewModel: LibraryViewModel,
     onNavigateToSeries: (String) -> Unit,
+    onNavigateToPlayer: (String, Long) -> Unit = { _, _ -> },
 ) {
     val context = LocalContext.current
+    // Fork: long-press menu
+    var actionItem by remember { mutableStateOf<com.xxxx.emby_tv.data.model.BaseItemDto?>(null) }
+    actionItem?.let { target ->
+        com.xxxx.emby_tv.ui.components.ItemActionsDialog(
+            item = target,
+            onDismiss = { actionItem = null },
+            onPlay = { item, fromStart ->
+                val pos = if (fromStart) 0L else (item.userData?.playbackPositionTicks ?: 0L)
+                onNavigateToPlayer(item.id ?: "", pos)
+            },
+            onOpen = { id -> onNavigateToSeries(id) },
+            onChanged = { libraryViewModel.refresh() }
+        )
+    }
     val firstItemFocusRequester = remember { FocusRequester() }
     val gridState = rememberLazyGridState()
     var isInitialScrollDone by rememberSaveable { mutableStateOf(false) }
@@ -293,7 +308,8 @@ fun LibraryScreen(
                                     returnFocusIndex = index
                                     shouldFocusOnReturn = true
                                     onNavigateToSeries(id)
-                                }
+                                },
+                                onLongClick = { actionItem = item }
                             )
                         }
                     }

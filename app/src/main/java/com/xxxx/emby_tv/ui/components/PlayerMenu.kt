@@ -121,8 +121,11 @@ fun PlayerMenu(
     onSubtitleDownloaded: (Int, RemoteSubtitleInfoDto) -> Unit = { _, _ -> },
     streamUrl: String? = null,
     onLocalSubtitleDownloaded: (OnlineSubtitleRepository.SavedLocalSubtitle, String) -> Unit = { _, _ -> },
+    initialTab: String? = null,
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
+    // Fork: open directly on the tab picked from the playback controls
+    val initialTabFocusRequester = remember { FocusRequester() }
 
     // 字幕 Tab 内打开了在线字幕搜索页时，禁止 Tab 行因焦点被系统恢复而自动切走
     var onlineSubtitleSearchActive by remember { mutableStateOf(false) }
@@ -148,6 +151,13 @@ fun PlayerMenu(
         list.add("Buffer") // Buffer settings
         list.add("External") // 外部播放器
         list
+    }
+
+    val initialTabIndex = remember(tabs) { initialTab?.let { tabs.indexOf(it) }?.takeIf { it >= 0 } ?: 0 }
+    LaunchedEffect(initialTabIndex) {
+        selectedTab = initialTabIndex
+        kotlinx.coroutines.delay(50)
+        runCatching { initialTabFocusRequester.requestFocus() }
     }
 
     // Helper to map UI index to content type
@@ -210,6 +220,10 @@ fun PlayerMenu(
                                 onClick = { selectedTab = index },
                                 modifier = Modifier
                                     .padding(horizontal = 4.dp)
+                                    .then(
+                                        if (index == initialTabIndex) Modifier.focusRequester(initialTabFocusRequester)
+                                        else Modifier
+                                    )
                                     .onFocusChanged {
                                         if (it.isFocused && !onlineSubtitleSearchActive) selectedTab =
                                             index

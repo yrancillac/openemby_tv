@@ -63,8 +63,23 @@ fun SearchScreen(
     loginViewModel: LoginViewModel,
     mainViewModel: MainViewModel,
     onNavigateToSeries: (String) -> Unit,
+    onNavigateToPlayer: (String, Long) -> Unit = { _, _ -> },
 ) {
     val context = LocalContext.current
+    // Fork: long-press menu
+    var actionItem by remember { mutableStateOf<com.xxxx.emby_tv.data.model.BaseItemDto?>(null) }
+    actionItem?.let { target ->
+        com.xxxx.emby_tv.ui.components.ItemActionsDialog(
+            item = target,
+            onDismiss = { actionItem = null },
+            onPlay = { item, fromStart ->
+                val pos = if (fromStart) 0L else (item.userData?.playbackPositionTicks ?: 0L)
+                onNavigateToPlayer(item.id ?: "", pos)
+            },
+            onOpen = { id -> onNavigateToSeries(id) },
+            onChanged = { searchViewModel.refreshSearch() }
+        )
+    }
     val repository = remember { EmbyRepository.getInstance(context) }
     val themeColor = ThemeColorManager.getThemeColorById(context, mainViewModel.currentThemeId)
 
@@ -521,7 +536,10 @@ fun SearchScreen(
                                         } else {
                                             onNavigateToSeries(id)
                                         }
-                                    }
+                                    },
+                                    onLongClick = if (account.id == currentAccountId) {
+                                        { actionItem = item }
+                                    } else null
                                 )
                             }
                         }

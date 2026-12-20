@@ -5,8 +5,12 @@
 What this fork adds:
 
 - **Playback compatibility options** (Settings → Playback): audio output mode (auto / decode in the app to PCM / server converts surround audio to AAC), tunneled playback on/off (off by default), max streaming quality.
+- Playback controls laid out like the official Emby app (seek bar + round buttons; Menu key still opens the full menu).
+- Long-press menu on media cards like the official app (play, resume, play from beginning, go to series, mark played, favorite, remove from Continue Watching, delete).
 - New app icon and TV banner.
 - Separate application id (`com.yaya.openemby`) so it installs next to the original app; in-app updates come from this fork's releases.
+
+Releases are built by GitHub Actions when a `v*` tag is pushed (`.github/workflows/release.yml`); the signing key is stored encrypted in `signing/` and decrypted with the `SIGNING_PASSWORD` secret. See [CHANGELOG-fork.md](CHANGELOG-fork.md).
 
 Download the APK from [Releases](https://github.com/yrancillac/openemby_tv/releases).
 
