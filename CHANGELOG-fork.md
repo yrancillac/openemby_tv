@@ -1,5 +1,6 @@
 OpenEmby YaYa 2.0.30-yaya.6
 
+- Fixed films whose audio the TV can't decode (e.g. AAC "Main" profile, as in Hexed): the player now retries automatically with the app's built-in FFmpeg audio decoder instead of stopping.
 - The internal build number (-yaya.N) is no longer shown in the app, the update screen or the release title; it is only used to detect updates.
 
 OpenEmby YaYa 2.0.30-yaya.5

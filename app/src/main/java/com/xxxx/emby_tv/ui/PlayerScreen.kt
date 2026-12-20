@@ -368,6 +368,10 @@ fun PlayerScreen(
         preferencesManager.audioOutputMode == PreferencesManager.AUDIO_MODE_PCM
     }
     var speedPcmMode by remember { mutableStateOf(preferencesManager.playbackSpeed != 1.0f || forcePcmAudio) }
+    // Fork: when the TV's audio decoder fails on a track (e.g. AAC Main profile, unsupported by
+    // OMX.google.aac.decoder), the player is rebuilt with the in-app FFmpeg audio decoder first.
+    var ffmpegAudioFirst by remember { mutableStateOf(false) }
+    var triedFfmpegAudio by remember { mutableStateOf(false) }
 
     // 字幕位置设置 - 从 PreferencesManager 加载保存的值
     var subtitleBottomPadding by remember(preferencesManager.subtitleBottomPadding) { mutableFloatStateOf(preferencesManager.subtitleBottomPadding) }
@@ -507,6 +511,22 @@ fun PlayerScreen(
                         blockPassthrough
                     )
                 }
+            }
+            override fun buildAudioRenderers(
+                context: Context,
+                extensionRendererMode: Int,
+                mediaCodecSelector: androidx.media3.exoplayer.mediacodec.MediaCodecSelector,
+                enableDecoderFallback: Boolean,
+                audioSink: AudioSink,
+                eventHandler: android.os.Handler,
+                eventListener: androidx.media3.exoplayer.audio.AudioRendererEventListener,
+                out: java.util.ArrayList<androidx.media3.exoplayer.Renderer>
+            ) {
+                val mode = if (ffmpegAudioFirst) EXTENSION_RENDERER_MODE_PREFER else extensionRendererMode
+                super.buildAudioRenderers(
+                    context, mode, mediaCodecSelector, enableDecoderFallback,
+                    audioSink, eventHandler, eventListener, out
+                )
             }
         }.apply {
             // 1. 核心：增加解码器自动降级判断
@@ -1798,7 +1818,10 @@ fun PlayerScreen(
                     .mapNotNull { t -> "${t.javaClass.simpleName}: ${t.message ?: ""}".take(160) }
                     .joinToString("\n")
                 lastPlayerError = "${error.errorCodeName}\n$chain"
-                scope.launch {
+                val willRetryWithFfmpeg = !triedFfmpegAudio &&
+                    (error as? androidx.media3.exoplayer.ExoPlaybackException)?.rendererFormat
+                        ?.sampleMimeType?.startsWith("audio/") == true
+                if (!willRetryWithFfmpeg) scope.launch {
                     android.widget.Toast.makeText(
                         context, "${error.errorCodeName}: ${error.cause?.message ?: error.message ?: ""}".take(200),
                         android.widget.Toast.LENGTH_LONG
@@ -1845,6 +1868,35 @@ fun PlayerScreen(
                                 it is AudioSink.ConfigurationException ||
                                 it is AudioSink.WriteException
                         }
+                // Fork: the TV's audio decoder can't decode this track -> retry with FFmpeg audio
+                val rendererFormat = (error as? androidx.media3.exoplayer.ExoPlaybackException)?.rendererFormat
+                val isAudioDecoderError =
+                    (error.errorCode == PlaybackException.ERROR_CODE_DECODING_FAILED ||
+                        error.errorCode == PlaybackException.ERROR_CODE_DECODER_INIT_FAILED ||
+                        error.errorCode == PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED) &&
+                        rendererFormat?.sampleMimeType?.startsWith("audio/") == true
+                if (isAudioDecoderError && !triedFfmpegAudio &&
+                    androidx.media3.decoder.ffmpeg.FfmpegLibrary.isAvailable()
+                ) {
+                    triedFfmpegAudio = true
+                    ffmpegAudioFirst = true
+                    lastPlayerError = null
+                    Log.w(AUDIO_RECOVERY_TAG, "Audio decoder failed (${rendererFormat?.codecs}), retrying with FFmpeg audio")
+                    val oldPlayer = player
+                    val resumePositionMs = oldPlayer.currentPosition
+                    val currentMediaItem = oldPlayer.currentMediaItem
+                    val trackParameters = oldPlayer.trackSelectionParameters
+                    oldPlayer.stop()
+                    val newPlayer = buildPlayer()
+                    if (currentMediaItem != null) {
+                        newPlayer.setMediaItem(currentMediaItem, resumePositionMs)
+                    }
+                    newPlayer.trackSelectionParameters = trackParameters
+                    newPlayer.prepare()
+                    newPlayer.playWhenReady = true
+                    player = newPlayer
+                    return
+                }
                 if (isAudioTrackError) {
                     Log.w(
                         AUDIO_RECOVERY_TAG,

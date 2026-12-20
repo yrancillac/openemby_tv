@@ -32,6 +32,7 @@ This list grows with each release. Details per version: [CHANGELOG-fork.md](CHAN
 - **Audio output mode** (Settings → Playback): *Auto* (direct play, passthrough allowed), *Decode in the app* (PCM, no passthrough), or *Server converts surround audio* (EAC3 / DTS / TrueHD converted to AAC by Emby, video untouched). Fixes films with EAC3 5.1 audio that froze at 00:00 on some Xiaomi TVs.
 - **Tunneled playback** on/off setting, **off by default** (the original enabled it automatically).
 - **Max streaming quality** setting (original, 60, 40, 20, 10, 6 or 3 Mbps).
+- **Automatic FFmpeg audio fallback**: when the TV's own audio decoder fails on a track (e.g. AAC Main profile), playback restarts at the same position with the built-in FFmpeg decoder.
 - **Playback errors are shown** on screen and in Playback info (error code, cause and stream address) instead of failing silently.
 
 ### Player controls
