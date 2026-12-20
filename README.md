@@ -10,7 +10,7 @@ What this fork adds:
 - New app icon and TV banner.
 - Separate application id (`com.yaya.openemby`) so it installs next to the original app; in-app updates come from this fork's releases.
 
-Releases are built by GitHub Actions when a `v*` tag is pushed (`.github/workflows/release.yml`); the signing key is stored encrypted in `signing/` and decrypted with the `SIGNING_PASSWORD` secret. See [CHANGELOG-fork.md](CHANGELOG-fork.md).
+Releases are built by GitHub Actions when `versionName` changes in `app/build.gradle.kts` (`.github/workflows/release.yml`); the signing key is stored encrypted in `signing/` and decrypted with the `SIGNING_PASSWORD` secret. See [CHANGELOG-fork.md](CHANGELOG-fork.md).
 
 Download the APK from [Releases](https://github.com/yrancillac/openemby_tv/releases).
 
