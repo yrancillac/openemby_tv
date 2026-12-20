@@ -1,4 +1,9 @@
-OpenEmby YaYa 2.0.30-yaya.4
+OpenEmby YaYa 2.0.30-yaya.5
+
+- Long-press menu: held-key auto-repeats no longer trigger Play when the OK key is released; the menu stays open.
+- Playback errors are now shown: a short message on screen, and the error details plus the stream address in red in Playback info.
+
+2.0.30-yaya.4
 
 - Long press fixed for real: the card now handles the OK key itself, so releasing it after a long press only opens the menu and never starts playback.
 - The Menu key on a media card also opens the item menu, like the official app.
