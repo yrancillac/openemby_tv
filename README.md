@@ -1,205 +1,107 @@
-# 🎬 OpenEmby YaYa
-
-> Personal, non-commercial fork of [shareven/openemby_tv](https://github.com/shareven/openemby_tv) (CC BY-NC 4.0). All credit for the original app goes to its author.
-
-What this fork adds:
-
-- **Playback compatibility options** (Settings → Playback): audio output mode (auto / decode in the app to PCM / server converts surround audio to AAC), tunneled playback on/off (off by default), max streaming quality.
-- Playback controls laid out like the official Emby app (seek bar + round buttons; Menu key still opens the full menu).
-- Long-press menu on media cards like the official app (play, resume, play from beginning, go to series, mark played, favorite, remove from Continue Watching, delete).
-- New app icon and TV banner.
-- Separate application id (`com.yaya.openemby`) so it installs next to the original app; in-app updates come from this fork's releases.
-
-Releases are built by GitHub Actions when `versionName` changes in `app/build.gradle.kts` (`.github/workflows/release.yml`); the signing key is stored encrypted in `signing/` and decrypted with the `SIGNING_PASSWORD` secret. See [CHANGELOG-fork.md](CHANGELOG-fork.md).
-
-Download the APK from [Releases](https://github.com/yrancillac/openemby_tv/releases).
-
----
-
-# 🎬 OpenEmby TV
-
 <div align="center">
 
-![Logo](./img-show/show1.png)
+<img src="./img-show/banner-yaya.png" alt="OpenEmby YaYa" width="560" />
 
-**开源 Emby TV 客户端 | Open-source Emby Client for TV/Box**
+# OpenEmby YaYa
+
+**A personal fork of [OpenEmby TV](https://github.com/shareven/openemby_tv), an open-source Emby client for Android TV boxes and TVs**
 
 [![Android](https://img.shields.io/badge/Android-6.0+-3DDC84?logo=android&style=flat-square)](https://www.android.com)
-[![Downloads](https://img.shields.io/github/downloads/shareven/openemby_tv/total?style=flat-square)](https://github.com/shareven/openemby_tv/releases/)
+[![Release](https://img.shields.io/github/v/release/yrancillac/openemby_tv?style=flat-square)](https://github.com/yrancillac/openemby_tv/releases/latest)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC%204.0-e85d4f?style=flat-square)](https://creativecommons.org/licenses/by-nc/4.0/)
-[![Version](https://img.shields.io/github/v/release/shareven/openemby_tv?style=flat-square)](https://github.com/shareven/openemby_tv/releases/latest)
-
-[简体中文](#简介--introduction) · [English](#introduction)
-
----
 
 </div>
 
-## ✨ 简介 / Introduction
-
-> 这是一个用于学习和技术交流的开源 Emby 客户端（TV/盒子向界面）。
-
-本项目主要用于学习 Android 在 TV/遥控交互、焦点管理、流式播放集成（Emby API）以及多语言本地化等方面的实践。
-
-**🛡️ 隐私安全**：App 不收集任何个人信息。只主动访问了 [GitHub Releases API](https://api.github.com/repos/shareven/openemby_tv/releases/latest) 用于下载更新，其他数据接口为用户自己填的服务器地址。
-
-> An open-source Emby client aimed at learning and exchanging technical knowledge. This project demonstrates Android usage for TV/remote UI, focus handling, streaming integration with Emby API, and localization.
-
-**🛡️ Privacy & Security**: The app does not collect any personal information. It only accesses the GitHub releases API to download updates. All other data connections are user-configured server addresses.
+> This fork is non-commercial and kept for personal use. All credit for the original app goes to [shareven](https://github.com/shareven) and the OpenEmby TV project.
 
 ---
 
-## 📥 下载 / Download
+## 📥 Download
 
-> 最新版本 / Newest release: v2.0.30
-
-| 最低 Android 版本 | 下载地址 |
-|:------------------:|:--------:|
-| Android 6.0+ | [GitHub Releases](https://github.com/shareven/openemby_tv/releases/) |
+Get the latest APK from [Releases](https://github.com/yrancillac/openemby_tv/releases/latest).
+It installs **next to** the original OpenEmby TV (different application id: `com.yaya.openemby`).
+Once installed, the app shows "new version available" on the home screen and updates itself from this fork's releases.
 
 ---
 
-## ⭐ 特性 / Features
+## 🔀 Changes compared to the original app
 
-| # | 功能特性 | Feature |
-|:-:|:--------|:--------|
-| 🔐 | 支持扫码录入登录信息 | Scan QR code to enter login information |
-| 🎨 | 支持多种主题色选择 | Multiple theme color options |
-| 🔍 | 搜索功能，支持多服务器多帐号的融合搜索 | Search across multiple servers and accounts |
-| 📺 | 支持硬解播放 4K HDR 视频，硬解失败时自动调用服务器转码 | Hardware decoding of 4K HDR video with auto-transcode fallback |
-| ⚡️ | 服务器硬件加速时显示 ⚡️ 图标 | Lightning bolt icon ⚡️ when server-side hardware acceleration is active |
-| 🌈 | 支持杜比视界硬解，显示杜比视界相关信息 | Dolby Vision hardware decoding with info display |
-| 🎮 | TV/遥控器焦点与按键交互 | Focus and key handling for TV remotes |
-| ▶️ | 播放器（支持直接播放与转码信息展示） | Player with direct stream/transcode info |
-| 📋 | 选集与剧集导航 | Series / Episodes navigation |
-| 🌐 | 简中/英文本地化（跟随系统语言） | Simplified Chinese and English localization |
-| ❤️ | 首页展示收藏列表 | Favorites list on homepage |
-| ⏭️ | 支持跳过片头 | Skip opening credits/intros |
-| 💾 | 支持缓冲设置 | Buffer settings support |
-| 🔊 | 支持更多音频本地 ffmpeg 解码 | Extended audio codec support via local ffmpeg |
-| 🌐 | 支持配置 HTTP/SOCKS5 代理（仅代理 Emby 服务） | HTTP/SOCKS5 proxy support (Emby service only) |
-| 💬 | 播放中搜索并下载在线字幕（服务器字幕插件），下载后自动应用 | Search & download online subtitles during playback (server subtitle plugins), auto-applied after download |
+This list grows with each release. Details per version: [CHANGELOG-fork.md](CHANGELOG-fork.md).
 
-> **支持的音频格式**: `flac`, `alac`, `pcm_mulaw`, `pcm_alaw`, `mp3`, `aac`, `ac3`, `eac3`, `dca`, `mlp`, `truehd`
+### Playback
+- **Audio output mode** (Settings → Playback): *Auto* (direct play, passthrough allowed), *Decode in the app* (PCM, no passthrough), or *Server converts surround audio* (EAC3 / DTS / TrueHD converted to AAC by Emby, video untouched). Fixes films with EAC3 5.1 audio that froze at 00:00 on some Xiaomi TVs.
+- **Tunneled playback** on/off setting, **off by default** (the original enabled it automatically).
+- **Max streaming quality** setting (original, 60, 40, 20, 10, 6 or 3 Mbps).
 
----
+### Player controls
+- **Controls laid out like the official Emby app**: OK / up / down shows a seek bar with elapsed time, remaining time and end time, and a row of round buttons: previous, −10 s, play/pause, +30 s, next, episodes, audio, subtitles, favorite, playback info, settings. They hide after 5 s.
+- The **Menu** key still opens the full player menu, which can now open directly on the tab chosen from the controls.
 
-## 📱 展示 / Screenshots
+### Browsing
+- **Long-press menu on media cards** (home, libraries, search, episodes), like the official app: play / resume / play from beginning, open, go to series, mark played or unplayed, add to or remove from favorites, remove from Continue Watching, **delete** (with confirmation; needs the "Allow media deletion" permission in Emby).
 
-### 🏠 首页 / Home Screen
-<img src="img-show/show1.png" alt="home screen" width="500px" />
+### Look
+- New app icon (adaptive icon, sharp at any size) and new TV banner.
+- App name **OpenEmby YaYa**.
 
-### 🎨 主题色选择 / Theme Colors
-<img src="img-show/show3.png" alt="theme color" width="500px" />
+### Build and updates
+- Own application id, so both apps can be installed side by side.
+- In-app updater reads this fork's GitHub releases.
+- GitHub Actions builds a signed APK and publishes a release whenever `versionName` changes in `app/build.gradle.kts` (`.github/workflows/release.yml`). The signing key is stored encrypted in `signing/` and decrypted with the `SIGNING_PASSWORD` Actions secret.
 
 ---
 
-## 🌍 本地化 / Localization
+## ⭐ Features from the original app
 
-本项目维护中/英文文本于以下文件，界面会根据系统语言自动选择对应语言：
-This project maintains Chinese and English text in the following files, and the UI automatically selects the corresponding language based on system settings:
-
-| 文件路径 / File Path | 语言 / Language |
-|:--------|:----:|
-| `app/src/main/res/values-zh/strings.xml` | 简体中文 / Simplified Chinese |
-| `app/src/main/res/values/strings.xml` | English |
-
-> 本项目维护中文和英文文本于对应文件中，界面会根据系统语言自动选择。若要新增翻译，请在对应文件中添加键。
-> This project maintains Chinese and English text in their respective files. The UI automatically selects the language based on system settings. To add a new translation, add the key to the corresponding file.
+| | Feature |
+|:-:|:--|
+| 🔐 | Scan a QR code to enter login information |
+| 🎨 | Multiple theme colors |
+| 🔍 | Search across multiple servers and accounts |
+| 📺 | Hardware decoding of 4K HDR video, with automatic server transcoding fallback |
+| ⚡️ | Lightning icon when the server uses hardware acceleration |
+| 🌈 | Dolby Vision hardware decoding with info display |
+| 🎮 | Focus and key handling for TV remotes |
+| ▶️ | Player with direct stream / transcode info |
+| 📋 | Series and episode navigation |
+| 🌐 | English and Simplified Chinese (follows the system language) |
+| ❤️ | Favorites on the home screen |
+| ⏭️ | Skip intros |
+| 💾 | Buffer settings |
+| 🔊 | Extra audio formats decoded locally with FFmpeg (`flac`, `alac`, `pcm_mulaw`, `pcm_alaw`, `mp3`, `aac`, `ac3`, `eac3`, `dca`, `mlp`, `truehd`) |
+| 🌐 | HTTP / SOCKS5 proxy (Emby traffic only) |
+| 💬 | Search and download online subtitles during playback |
 
 ---
 
-## 🎯 播放流程 / Playback Flow
+## 🛠️ Building
 
-```
-┌─────────────┐     ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
-│  点击播放   │ ──▶ │  调用接口    │ ──▶ │  设置播放器  │ ──▶ │  开始播放   │
-│ User clicks │     │ Call API    │     │ Setup player│     │ Start       │
-│    play     │     │             │     │             │     │ playback    │
-└─────────────┘     └─────────────┘     └─────────────┘     └─────────────┘
+Requirements: JDK 17+, Android SDK 36.
+
+```bash
+./gradlew assembleDebug        # debug APK, signed with the debug key
+./gradlew assembleRelease      # release APK; uses key.properties if present, else the debug key
 ```
 
-### 1️⃣ 播放初始化 / Playback Initialization
-```
-用户点击播放 → 调用播放信息接口 → 设置播放器 → 开始播放
-User clicks play → Call playback info API → Setup player → Start playback
-```
-
-### 2️⃣ 播放状态上报 / Playback Status Reporting
-```
-播放开始 → 注册会话 → 定期上报进度 → 播放结束
-Playback starts → Register session → Report progress periodically → Playback ends
-```
-
-### 3️⃣ 错误处理与转码管理 / Error Handling & Transcoding
-
-```
-播放失败 ──▶ 自动转码回退 ──▶ 重试机制
-Playback fails ──▶ Auto transcode fallback ──▶ Retry
-```
-
-**转码服务管理 / Transcoding Service Management:**
-
-| 场景 / Scenario | 行为 / Behavior |
-|:----|:-----|
-| 轨道切换 / Track switching | 检测到转码 URL 存在则停止之前的转码任务 / Stop previous transcode task when transcode URL is detected |
-| 数据加载 / Data loading | 确保没有残留的转码任务在运行 / Ensure no lingering transcode tasks |
-
-### 4️⃣ 用户交互 / User Interaction
-轨道切换、进度控制、屏幕常亮
-Track switching, progress control, keep screen on
+`key.properties` (not committed) can contain `storeFile`, `storePassword`, `keyAlias`, `keyPassword`.
+Strings live in `app/src/main/res/values/strings.xml` (English) and `values-zh/strings.xml` (Chinese).
 
 ---
 
-## 🔗 外部服务 / External Services
+## 🔗 External services
 
-| 接口 / API | 用途 / Purpose |
-|:----|:----|
-| `GET https://api.github.com/repos/shareven/openemby_tv/releases/latest` | 获取最新版本信息 / Get latest version info |
+| API | Purpose |
+|:--|:--|
+| `GET https://api.github.com/repos/yrancillac/openemby_tv/releases/latest` | Check for a new version |
 
----
-
-## 🤝 贡献与交流 / Contributing
-
-欢迎通过 Issues 或 PR 交流问题与改进想法！
-Feel free to open Issues or PRs to discuss problems or suggest improvements!
-
-> Please open Issues or PRs for bugs or improvements. This project is primarily for learning and technical exchange.
+Everything else goes to the Emby server you configure. The app collects no personal data.
 
 ---
 
-## 📜 许可 / License
+## 📜 License
 
-<a rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/"><img alt="CC BY-NC 4.0 License" style="border-width:0" src="https://i.creativecommons.org/l/by-nc/4.0/88x31.png" /></a>
+<a rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/"><img alt="CC BY-NC 4.0 License" src="https://i.creativecommons.org/l/by-nc/4.0/88x31.png" /></a>
 
-本项目使用 **禁止商业用途** 的许可：
-This project is licensed under a **non-commercial** license:
+Like the original project, this fork is licensed under **Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)**: you may copy, share and adapt it, with attribution, but not for commercial use. Full text: https://creativecommons.org/licenses/by-nc/4.0/legalcode
 
-**Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)**
-
-| 允许 / Allowed | 禁止 / Not Allowed |
-|:----|:----:|
-| ✅ 复制和分发 / Copy and distribute | ❌ 商业用途 / Commercial use |
-| ✅ 改编和改造 / Adapt and remix | |
-| ✅ 注明作者和来源 / Attribution required | |
-
-**简要说明**：允许复制、分发和改编，但禁止用于商业用途，使用时需注明作者并链接到许可协议。
-**Summary**: You are free to copy, distribute, and adapt the work, but you cannot use it for commercial purposes. You must attribute the author and include a link to the license.
-
-> You are free to copy, distribute, and adapt the work, as long as you don't use it for commercial purposes. You must attribute the work and include a link to the license.
-
-**许可证原文 / License Text:**
-https://creativecommons.org/licenses/by-nc/4.0/legalcode
-
-**SPDX-License-Identifier:** `CC-BY-NC-4.0`
-
----
-
-<div align="center">
-
-**如果这个项目对你有帮助，欢迎 ⭐ Star**
-**If this project is helpful to you, please ⭐ Star**
-
-*Made with ❤️ for the Emby community*
-
-</div>
+`SPDX-License-Identifier: CC-BY-NC-4.0`

@@ -421,4 +421,5 @@
     <string name="item_action_delete_confirm">Delete this item from the server? The file will be removed from disk.</string>
     <string name="item_action_done">Done</string>
     <string name="item_action_failed">Action failed</string>
+    <string name="item_action_delete_failed">Delete refused by the server. In Emby, allow media deletion for this user (Users &gt; Profile &gt; Allow media deletion).</string>
 </resources>

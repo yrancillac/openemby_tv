@@ -421,4 +421,5 @@
     <string name="item_action_delete_confirm">从服务器删除此项目？文件将从磁盘中移除。</string>
     <string name="item_action_done">完成</string>
     <string name="item_action_failed">操作失败</string>
+    <string name="item_action_delete_failed">服务器拒绝删除。请在 Emby 中为该用户开启“允许删除媒体”。</string>
 </resources>

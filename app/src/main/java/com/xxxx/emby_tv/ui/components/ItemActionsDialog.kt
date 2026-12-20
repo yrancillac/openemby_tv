@@ -40,6 +40,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -99,15 +102,28 @@ fun ItemActionsDialog(
     val isPlayed = userData?.played == true
     val resumeTicks = userData?.playbackPositionTicks ?: 0L
     val isFolderLike = current.isSeries || current.type == "Season" || current.type == "BoxSet"
-    val canDelete = current.canDelete == true
+    // Fork: always offer Delete; the server refuses it when the user lacks the permission
+    val canDelete = true
+
+    // The OK key that opened this menu with a long press is released while the menu is
+    // already shown; that release must not trigger the focused action (it used to start playback).
+    // Actions only run once a key has been pressed inside the menu.
+    var keyPressedInMenu by remember { mutableStateOf(false) }
 
     val doneText = stringResource(R.string.item_action_done)
     val failedText = stringResource(R.string.item_action_failed)
 
-    fun runAsync(block: suspend () -> Boolean) {
+    val deleteFailedText = stringResource(R.string.item_action_delete_failed)
+
+    fun runAsync(isDelete: Boolean = false, block: suspend () -> Boolean) {
         scope.launch {
             val ok = runCatching { block() }.getOrDefault(false)
-            Toast.makeText(context, if (ok) doneText else failedText, Toast.LENGTH_SHORT).show()
+            val msg = when {
+                ok -> doneText
+                isDelete -> deleteFailedText
+                else -> failedText
+            }
+            Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
             if (ok) onChanged()
             onDismiss()
         }
@@ -179,7 +195,20 @@ fun ItemActionsDialog(
     LaunchedEffect(confirmDelete) { runCatching { firstFocus.requestFocus() } }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .onPreviewKeyEvent { event ->
+                    if (event.type == KeyEventType.KeyDown) {
+                        keyPressedInMenu = true
+                        false
+                    } else {
+                        // Swallow the release of the long press that opened the menu
+                        !keyPressedInMenu
+                    }
+                },
+            contentAlignment = Alignment.CenterEnd
+        ) {
             Surface(
                 modifier = Modifier
                     .width(420.dp)
@@ -209,7 +238,7 @@ fun ItemActionsDialog(
                         Spacer(modifier = Modifier.height(12.dp))
                         ActionRow(
                             ItemAction(Icons.Default.Delete, stringResource(R.string.item_action_delete), danger = true) {
-                                runAsync { repository.deleteItem(itemId) }
+                                runAsync(isDelete = true) { repository.deleteItem(itemId) }
                             },
                             Modifier.focusRequester(firstFocus)
                         )
