@@ -68,7 +68,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${{ steps.version.outputs.tag }}"
-          APK="OpenEmby-YaYa-${TAG#v}.apk"
+          VERSION="${TAG#v}"
+          # File name without the fork counter: OpenEmby-YaYa-2.0.30.apk
+          APK="OpenEmby-YaYa-${VERSION%%-yaya*}.apk"
           cp app/build/outputs/apk/release/app-release.apk "$APK"
           NOTES="CHANGELOG-fork.md"
           gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "OpenEmby YaYa ${TAG#v}" --notes-file "$NOTES"
