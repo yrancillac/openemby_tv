@@ -1,123 +1,239 @@
 package com.xxxx.emby_tv
 
-import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import android.util.Log
-import com.azhon.appupdate.manager.DownloadManager
-import com.azhon.appupdate.listener.OnDownloadListener
-import com.xxxx.emby_tv.R
+import androidx.core.content.FileProvider
+import com.xxxx.emby_tv.data.remote.HttpClient
+import okhttp3.Call
+import okhttp3.Request
 import java.io.File
+import java.io.FileOutputStream
+import java.util.concurrent.TimeUnit
 
 /**
- * 应用更新管理器
- * 使用 io.github.azhon:appupdate:4.3.6 库实现下载和安装功能
+ * Fork: robust in-app updater.
+ *
+ * Downloads the release APK with the app's own OkHttp client (same proxy / certificate settings
+ * as the rest of the app), resumes partial downloads with HTTP Range, retries automatically with
+ * a growing delay, reports every failure on screen, checks the downloaded APK, then opens the
+ * system installer. Replaces the io.github.azhon:appupdate downloader, which could stay at 0%
+ * forever without any error (GitHub downloads are often slow or cut from some networks).
  */
 class AppUpdateManager(private val context: Context) {
-    
+
     companion object {
         private const val TAG = "AppUpdateManager"
-        private const val UPDATE_URL = "https://example.com/update" // Placeholder or from Config if available
+        private const val MAX_ATTEMPTS = 8
     }
-    
-    private var downloadManager: DownloadManager? = null
-    
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+    @Volatile private var cancelled = false
+    @Volatile private var currentCall: Call? = null
+    private var worker: Thread? = null
+
+    private fun ui(block: () -> Unit) = mainHandler.post(block)
+
     /**
-     * 开始更新应用
+     * @param onStatus  human readable status (retry information, errors in progress)
      */
     fun startUpdate(
         downloadUrl: String,
         onProgress: ((Int) -> Unit)? = null,
         onSuccess: (() -> Unit)? = null,
-        onError: ((String) -> Unit)? = null
+        onError: ((String) -> Unit)? = null,
+        onStatus: ((String) -> Unit)? = null,
     ) {
-        try {
-            // Check context type
-            if (context !is Activity) {
-                Log.e(TAG, "Context must be an Activity")
-                onError?.invoke(context.getString(R.string.need_activity_context))
-                return
-            }
-            
-            // 创建下载监听器
-            val downloadListener = object : OnDownloadListener {
-                override fun start() {
-                    Log.d(TAG, "开始下载")
-                    onProgress?.invoke(0)
-                }
-                
-                override fun downloading(max: Int, progress: Int) {
-                    val percentage = if (max > 0) (progress * 100 / max) else 0
-                    Log.d(TAG, "下载进度: $progress/$max ($percentage%)")
-                    onProgress?.invoke(percentage)
-                }
-                
-                override fun done(apk: File) {
-                    Log.d(TAG, "下载完成: ${apk.absolutePath}")
+        if (worker?.isAlive == true) return
+        cancelled = false
+        worker = Thread({
+            try {
+                val apk = download(downloadUrl, onProgress, onStatus)
+                if (cancelled) return@Thread
+                checkApk(apk)
+                ui {
                     onProgress?.invoke(100)
                     onSuccess?.invoke()
+                    install(apk, onError)
                 }
-                
-                override fun cancel() {
-                    Log.d(TAG, "下载取消")
+            } catch (e: Throwable) {
+                if (cancelled) return@Thread
+                Log.e(TAG, "Update failed", e)
+                ui { onError?.invoke(describe(e)) }
+            }
+        }, "app-update").apply { isDaemon = true; start() }
+    }
+
+    private fun describe(e: Throwable): String =
+        "${e.javaClass.simpleName}: ${e.message ?: ""}".take(200)
+
+    private fun download(
+        url: String,
+        onProgress: ((Int) -> Unit)?,
+        onStatus: ((String) -> Unit)?,
+    ): File {
+        // Android 6 has no FileProvider install path: use the external cache, readable by the installer
+        val base = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+            context.externalCacheDir ?: context.cacheDir
+        } else {
+            context.cacheDir
+        }
+        val dir = File(base, "update").apply { mkdirs() }
+        val part = File(dir, "OpenEmby-YaYa.apk.part")
+        val apk = File(dir, "OpenEmby-YaYa.apk")
+        apk.delete()
+        // A partial file from another version must not be resumed
+        val urlTag = File(dir, "url.txt")
+        if (!urlTag.exists() || urlTag.readText() != url) {
+            part.delete()
+            urlTag.writeText(url)
+        }
+
+        val client = HttpClient.getClient(context).newBuilder()
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .callTimeout(0, TimeUnit.SECONDS)
+            .retryOnConnectionFailure(true)
+            .followRedirects(true)
+            .followSslRedirects(true)
+            .build()
+
+        var lastError: Throwable? = null
+        for (attempt in 1..MAX_ATTEMPTS) {
+            if (cancelled) throw InterruptedException("cancelled")
+            try {
+                val already = if (part.exists()) part.length() else 0L
+                val request = Request.Builder().url(url)
+                    .header("User-Agent", "OpenEmbyYaYa-Updater")
+                    .apply { if (already > 0) header("Range", "bytes=$already-") }
+                    .build()
+                val call = client.newCall(request)
+                currentCall = call
+                call.execute().use { response ->
+                    if (response.code == 416 && already > 0) {
+                        // Server says nothing left: the part file is complete
+                        part.renameTo(apk)
+                        return apk
+                    }
+                    if (!response.isSuccessful) {
+                        throw java.io.IOException("HTTP ${response.code}")
+                    }
+                    val append = response.code == 206 && already > 0
+                    val body = response.body ?: throw java.io.IOException("empty response")
+                    val total = if (append) already + body.contentLength() else body.contentLength()
+                    var done = if (append) already else 0L
+                    var lastPercent = -1
+                    body.byteStream().use { input ->
+                        FileOutputStream(part, append).use { out ->
+                            val buf = ByteArray(64 * 1024)
+                            while (true) {
+                                if (cancelled) throw InterruptedException("cancelled")
+                                val n = input.read(buf)
+                                if (n < 0) break
+                                out.write(buf, 0, n)
+                                done += n
+                                if (total > 0) {
+                                    val p = (done * 100 / total).toInt().coerceIn(0, 99)
+                                    if (p != lastPercent) {
+                                        lastPercent = p
+                                        ui { onProgress?.invoke(p) }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (total > 0 && part.length() < total) {
+                        throw java.io.IOException("connection closed at ${part.length()}/$total bytes")
+                    }
                 }
-                
-                override fun error(e: Throwable) {
-                    Log.e(TAG, "下载错误", e)
-                    onError?.invoke("下载失败: ${e.message}")
+                part.renameTo(apk)
+                return apk
+            } catch (e: InterruptedException) {
+                throw e
+            } catch (e: Throwable) {
+                if (cancelled) throw InterruptedException("cancelled")
+                lastError = e
+                Log.w(TAG, "Download attempt $attempt failed", e)
+                if (attempt < MAX_ATTEMPTS) {
+                    val waitS = minOf(5L * attempt, 30L)
+                    ui {
+                        onStatus?.invoke(
+                            "Attempt $attempt/$MAX_ATTEMPTS failed (${describe(e)}). Retrying in $waitS s…"
+                        )
+                    }
+                    Thread.sleep(waitS * 1000)
+                }
+            } finally {
+                currentCall = null
+            }
+        }
+        throw lastError ?: java.io.IOException("download failed")
+    }
+
+    private fun checkApk(apk: File) {
+        val info = context.packageManager.getPackageArchiveInfo(apk.absolutePath, 0)
+            ?: run {
+                apk.delete()
+                throw java.io.IOException("the downloaded file is not a valid APK")
+            }
+        if (info.packageName != context.packageName) {
+            apk.delete()
+            throw java.io.IOException("the downloaded APK is for another app (${info.packageName})")
+        }
+    }
+
+    private fun install(apk: File, onError: ((String) -> Unit)?) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                !context.packageManager.canRequestPackageInstalls()
+            ) {
+                // Ask once for "install unknown apps"; the user can then press Retry
+                val settings = Intent(
+                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:${context.packageName}")
+                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                try {
+                    context.startActivity(settings)
+                } catch (_: Exception) {
                 }
             }
-            
-            // 创建下载管理器，配置下载监听器
-            downloadManager = DownloadManager.Builder(context)
-                .apkUrl(downloadUrl)
-                .apkName("openemby_tv.apk")
-                .smallIcon(R.mipmap.ic_launcher)
-                .showNotification(true)
-                .jumpInstallPage(true)
-                .showBgdToast(true)
-                .onDownloadListener(downloadListener)
-                .build()
-            
-            // 开始下载
-            downloadManager?.download()
-            
+            val uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", apk)
+            } else {
+                apk.setReadable(true, false)
+                Uri.fromFile(apk)
+            }
+            val intent = Intent(Intent.ACTION_VIEW)
+                .setDataAndType(uri, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            context.startActivity(intent)
         } catch (e: Exception) {
-            Log.e(TAG, "启动更新失败", e)
-            onError?.invoke(context.getString(R.string.update_start_failed, e.message))
+            Log.e(TAG, "Cannot open installer", e)
+            onError?.invoke(describe(e))
         }
     }
-    
-    /**
-     * 取消下载
-     */
+
     fun cancelUpdate() {
-        try {
-            downloadManager?.cancel()
-            Log.d(TAG, "取消下载")
-        } catch (e: Exception) {
-            Log.e(TAG, "取消下载失败", e)
-        }
+        cancelled = true
+        currentCall?.cancel()
     }
-    
-    /**
-     * 获取当前应用版本名称
-     */
+
     fun getCurrentVersionName(): String {
         return try {
             val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-            packageInfo.versionName ?: "未知版本"
+            packageInfo.versionName ?: "?"
         } catch (e: PackageManager.NameNotFoundException) {
-            Log.e(TAG, "获取版本信息失败", e)
-            "未知版本"
+            "?"
         }
     }
-    
-    /**
-     * 释放资源
-     */
+
     fun release() {
-        downloadManager = null
+        cancelUpdate()
     }
 }
-    

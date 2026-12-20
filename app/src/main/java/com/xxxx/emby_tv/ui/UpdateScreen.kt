@@ -30,21 +30,27 @@ fun UpdateScreen(
     val updateManager = remember { AppUpdateManager(activity) }
     var downloadProgress by remember { mutableStateOf(0) }
     var isDownloading by remember { mutableStateOf(false) }
+    var finished by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf("") }
+    var statusMessage by remember { mutableStateOf("") }
+    var attemptKey by remember { mutableStateOf(0) }
 
-    LaunchedEffect(mainViewModel.downloadUrl) {
+    DisposableEffect(Unit) { onDispose { updateManager.cancelUpdate() } }
+
+    LaunchedEffect(mainViewModel.downloadUrl, attemptKey) {
         if (mainViewModel.downloadUrl.isNotEmpty() && !isDownloading) {
             isDownloading = true
-
+            finished = false
+            errorMessage = ""
+            statusMessage = ""
             updateManager.startUpdate(
                 downloadUrl = mainViewModel.downloadUrl,
-                onProgress = { progress ->
-                    if (progress > 0) {
-                        downloadProgress = progress
-                    }
-                },
+                onProgress = { progress -> downloadProgress = progress },
+                onStatus = { statusMessage = it },
                 onSuccess = {
                     isDownloading = false
+                    finished = true
+                    statusMessage = ""
                 },
                 onError = { error ->
                     isDownloading = false
@@ -68,9 +74,11 @@ fun UpdateScreen(
             modifier = Modifier.padding(bottom = 32.dp)
         )
 
-        if (isDownloading) {
+        if (mainViewModel.downloadUrl.isEmpty()) {
+            Loading()
+        } else {
             Text(
-                text = "$downloadProgress%",
+                text = if (finished) "100%" else "$downloadProgress%",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(bottom = 16.dp)
@@ -78,29 +86,40 @@ fun UpdateScreen(
 
             val color = MaterialTheme.colorScheme.onSurface
             val trackColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.3f)
-
+            val shown = if (finished) 100 else downloadProgress
             Canvas(
                 modifier = Modifier
                     .fillMaxWidth(0.8f)
                     .height(8.dp)
             ) {
-                val width = size.width
-                val height = size.height
                 drawRect(color = trackColor, size = size)
-                drawRect(
-                    color = color,
-                    size = size.copy(width = width * downloadProgress / 100)
+                drawRect(color = color, size = size.copy(width = size.width * shown / 100))
+            }
+            if (statusMessage.isNotEmpty() && errorMessage.isEmpty()) Text(
+                text = statusMessage,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color(0xFFFFC857),
+                modifier = Modifier.padding(top = 12.dp)
+            )
+            if (finished) Text(
+                text = stringResource(R.string.update_completed),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(top = 12.dp)
+            )
+            if (errorMessage.isNotEmpty()) {
+                Text(
+                    text = stringResource(R.string.download_failed, errorMessage),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = Color(0xFFFF6B6B),
+                    modifier = Modifier.padding(top = 12.dp, bottom = 12.dp)
                 )
             }
-            if (errorMessage.isNotEmpty()) Text(
-                text = errorMessage,
-                style = MaterialTheme.typography.bodyLarge,
-                color = Color.Red,
-                modifier = Modifier.padding(bottom = 16.dp)
-            )
-
-        } else {
-            Loading()
+            if (errorMessage.isNotEmpty() || finished) {
+                Button(onClick = { attemptKey++ }) {
+                    Text(stringResource(R.string.update_retry))
+                }
+            }
         }
 
         if (mainViewModel.newVersion.isNotEmpty()) {

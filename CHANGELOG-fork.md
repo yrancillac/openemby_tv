@@ -1,3 +1,7 @@
+OpenEmby YaYa 2.0.30-yaya.8
+
+- New in-app updater: downloads through the app's own network settings (proxy, certificates), resumes interrupted downloads, retries automatically, shows the reason when it fails, has a Retry button, and checks the file before installing. Fixes updates stuck at 0%.
+
 OpenEmby YaYa 2.0.30-yaya.7
 
 - Smoother browsing on low-power devices (projector): media cards load posters with a lighter image component, without a spinning loader on every card.

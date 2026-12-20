@@ -48,6 +48,7 @@ This list grows with each release. Details per version: [CHANGELOG-fork.md](CHAN
 - App name **OpenEmby YaYa**.
 
 ### Build and updates
+- **Robust in-app updater**: resumable download with automatic retries, visible errors and a Retry button, using the app's proxy / certificate settings.
 - Own application id, so both apps can be installed side by side.
 - In-app updater reads this fork's GitHub releases.
 - GitHub Actions builds a signed APK and publishes a release whenever `versionName` changes in `app/build.gradle.kts` (`.github/workflows/release.yml`). The signing key is stored encrypted in `signing/` and decrypted with the `SIGNING_PASSWORD` Actions secret.

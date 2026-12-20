@@ -6,4 +6,5 @@
     <files-path name="files" path="." />
     <!-- 缓存目录 -->
     <cache-path name="cache" path="." />
+    <external-cache-path name="external_cache" path="." />
 </paths>
