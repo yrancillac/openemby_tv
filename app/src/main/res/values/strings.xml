@@ -449,4 +449,5 @@
     <string name="player_quality_original">Original (direct play)</string>
     <string name="player_quality_hint">Lower the quality if playback stutters: the server converts the video to the chosen bitrate. Applies to this item only.</string>
     <string name="offline_folder">Offline</string>
+    <string name="offline_delete_short">Delete</string>
 </resources>

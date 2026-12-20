@@ -78,21 +78,16 @@ class AppUpdateManager(private val context: Context) {
         onProgress: ((Int) -> Unit)?,
         onStatus: ((String) -> Unit)?,
     ): File {
-        // Android 6 has no FileProvider install path: use the external cache, readable by the installer
-        val base = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
-            context.externalCacheDir ?: context.cacheDir
-        } else {
-            context.cacheDir
-        }
-        val dir = File(base, "update").apply { mkdirs() }
+        val dir = updateDir()
         val part = File(dir, "OpenEmby-YaYa.apk.part")
         val apk = File(dir, "OpenEmby-YaYa.apk")
         apk.delete()
         // A partial file from another version must not be resumed
         val urlTag = File(dir, "url.txt")
-        if (!urlTag.exists() || urlTag.readText() != url) {
+        val sameUrl = try { urlTag.exists() && urlTag.readText() == url } catch (_: Exception) { false }
+        if (!sameUrl) {
             part.delete()
-            urlTag.writeText(url)
+            try { urlTag.writeText(url) } catch (e: Exception) { Log.w(TAG, "url tag", e) }
         }
 
         val client = HttpClient.getClient(context).newBuilder()
@@ -176,6 +171,40 @@ class AppUpdateManager(private val context: Context) {
         throw lastError ?: java.io.IOException("download failed")
     }
 
+    /**
+     * Folder for the downloaded APK. Android 7+: private cache + FileProvider.
+     * Android 6: the installer needs a file it can read: external cache if writable,
+     * otherwise private files made world-readable (allowed before Android 7).
+     */
+    private fun updateDir(): File {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            return File(context.cacheDir, "update").apply { mkdirs() }
+        }
+        val candidates = listOfNotNull(
+            context.externalCacheDir?.let { File(it, "update") },
+            context.getExternalFilesDir(null)?.let { File(it, "update") },
+        )
+        for (d in candidates) {
+            try {
+                d.mkdirs()
+                val probe = File(d, ".probe")
+                probe.writeText("ok")
+                probe.delete()
+                return d
+            } catch (e: Exception) {
+                Log.w(TAG, "Not writable: $d", e)
+            }
+        }
+        @Suppress("SetWorldReadable")
+        val d = File(context.filesDir, "update").apply {
+            mkdirs()
+            context.filesDir.setExecutable(true, false)
+            setExecutable(true, false)
+            setReadable(true, false)
+        }
+        return d
+    }
+
     private fun checkApk(apk: File) {
         val info = context.packageManager.getPackageArchiveInfo(apk.absolutePath, 0)
             ?: run {
@@ -207,6 +236,7 @@ class AppUpdateManager(private val context: Context) {
                 FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", apk)
             } else {
                 apk.setReadable(true, false)
+                apk.parentFile?.setExecutable(true, false)
                 Uri.fromFile(apk)
             }
             val intent = Intent(Intent.ACTION_VIEW)

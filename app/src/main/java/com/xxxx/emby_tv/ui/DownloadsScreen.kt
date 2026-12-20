@@ -72,7 +72,8 @@ fun DownloadsScreen(onPlay: (String) -> Unit) {
     val firstFocus = remember { FocusRequester() }
     LaunchedEffect(items.isNotEmpty()) { runCatching { firstFocus.requestFocus() } }
 
-    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 32.dp)) {
+    val hPad = if (LocalIsTv.current) 48.dp else 20.dp
+    Column(modifier = Modifier.fillMaxSize().padding(horizontal = hPad, vertical = 24.dp)) {
         Text(
             text = stringResource(R.string.offline_downloads),
             fontSize = 30.sp,
@@ -176,27 +177,29 @@ private fun DownloadRow(item: OfflineItem, firstModifier: Modifier, onPlay: () -
                     )
                 }
             }
-        }
-        Spacer(modifier = Modifier.width(12.dp))
-        when (item.status) {
-            OfflineItem.STATUS_DONE ->
-                RowButton(Icons.Default.PlayArrow, stringResource(R.string.offline_play), firstModifier, onClick = onPlay)
-            OfflineItem.STATUS_DOWNLOADING, OfflineItem.STATUS_QUEUED ->
-                RowButton(Icons.Default.Pause, stringResource(R.string.offline_pause), firstModifier) {
-                    OfflineDownloads.pause(context, item.id)
+            Spacer(modifier = Modifier.height(10.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                when (item.status) {
+                    OfflineItem.STATUS_DONE ->
+                        RowButton(Icons.Default.PlayArrow, stringResource(R.string.offline_play), firstModifier, onClick = onPlay)
+                    OfflineItem.STATUS_DOWNLOADING, OfflineItem.STATUS_QUEUED ->
+                        RowButton(Icons.Default.Pause, stringResource(R.string.offline_pause), firstModifier) {
+                            OfflineDownloads.pause(context, item.id)
+                        }
+                    OfflineItem.STATUS_PAUSED ->
+                        RowButton(Icons.Default.PlayArrow, stringResource(R.string.offline_resume), firstModifier) {
+                            OfflineDownloads.resume(context, item.id)
+                        }
+                    else ->
+                        RowButton(Icons.Default.Refresh, stringResource(R.string.offline_retry), firstModifier) {
+                            OfflineDownloads.resume(context, item.id)
+                        }
                 }
-            OfflineItem.STATUS_PAUSED ->
-                RowButton(Icons.Default.PlayArrow, stringResource(R.string.offline_resume), firstModifier) {
-                    OfflineDownloads.resume(context, item.id)
+                Spacer(modifier = Modifier.width(8.dp))
+                RowButton(Icons.Default.Delete, stringResource(R.string.offline_delete_short), Modifier, danger = true) {
+                    OfflineDownloads.remove(context, item.id)
                 }
-            else ->
-                RowButton(Icons.Default.Refresh, stringResource(R.string.offline_retry), firstModifier) {
-                    OfflineDownloads.resume(context, item.id)
-                }
-        }
-        Spacer(modifier = Modifier.width(8.dp))
-        RowButton(Icons.Default.Delete, stringResource(R.string.offline_remove), Modifier, danger = true) {
-            OfflineDownloads.remove(context, item.id)
+            }
         }
     }
 }
@@ -226,7 +229,7 @@ private fun RowButton(
         ) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp))
             Spacer(modifier = Modifier.width(8.dp))
-            Text(label, fontSize = 15.sp)
+            Text(label, fontSize = 15.sp, maxLines = 1)
         }
     }
 }

@@ -92,7 +92,9 @@ object OfflineDownloads {
     private fun indexFile(context: Context) = File(context.filesDir, "offline/index.json")
 
     fun mediaDir(context: Context): File {
-        val base = context.getExternalFilesDir(Environment.DIRECTORY_MOVIES) ?: File(context.filesDir, "media")
+        val base = context.getExternalFilesDir(Environment.DIRECTORY_MOVIES)
+            ?.takeIf { (it.isDirectory || it.mkdirs()) && it.canWrite() }
+            ?: File(context.filesDir, "media")
         return File(base, "offline").apply { mkdirs() }
     }
 

@@ -1,3 +1,8 @@
+OpenEmby YaYa 2.0.30-yaya.11
+
+- Downloads screen: buttons under the title so long names stay readable on a phone in portrait.
+- Fixed the in-app update on older Android versions (projector): "url.txt: open failed: ENOENT" because the external cache folder can't be written there; the updater now picks a writable folder.
+
 OpenEmby YaYa 2.0.30-yaya.10
 
 - Phones and tablets: the screen can rotate (portrait or landscape) and the TV layout is scaled to fit; TVs and projectors stay in landscape exactly as before. Content no longer goes under the status bar, the player is full screen, and grids use fewer columns in portrait.
