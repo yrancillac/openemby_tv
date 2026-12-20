@@ -1,3 +1,7 @@
+OpenEmby YaYa 2.0.30-yaya.7
+
+- Smoother browsing on low-power devices (projector): media cards load posters with a lighter image component, without a spinning loader on every card.
+
 OpenEmby YaYa 2.0.30-yaya.6
 
 - Fixed films whose audio the TV can't decode (e.g. AAC "Main" profile, as in Hexed): the player now retries automatically with the app's built-in FFmpeg audio decoder instead of stopping.

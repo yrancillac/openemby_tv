@@ -182,28 +182,25 @@ fun BuildItem(
                 contentAlignment = Alignment.Center
             ) {
 
-                // 使用 Coil 加载图片
-                SubcomposeAsyncImage(
+                // Fork: AsyncImage instead of SubcomposeAsyncImage (much lighter in long TV rows):
+                // no subcomposition and no spinner animation per card while posters load.
+                var imageFailed by remember(imageUrl) { mutableStateOf(false) }
+                coil3.compose.AsyncImage(
                     model = imageUrl,
                     contentDescription = null,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,
-                    loading = {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(color = primaryColor, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
-                        }
-                    },
-                    error = {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.Movie,
-                                contentDescription = null,
-                                tint = Color.Gray.copy(alpha = 0.5f),
-                                modifier = Modifier.size(40.dp)
-                            )
-                        }
-                    }
+                    onError = { imageFailed = true },
+                    onSuccess = { imageFailed = false },
                 )
+                if (imageFailed) {
+                    Icon(
+                        imageVector = Icons.Default.Movie,
+                        contentDescription = null,
+                        tint = Color.Gray.copy(alpha = 0.5f),
+                        modifier = Modifier.size(40.dp)
+                    )
+                }
 
                 // 账号名称显示
                 if (!accountName.isNullOrEmpty()) {
