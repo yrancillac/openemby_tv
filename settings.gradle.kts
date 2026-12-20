@@ -7,8 +7,9 @@ pluginManagement {
                 includeGroupByRegex("androidx.*")
             }
         }
-        mavenCentral()
+        // Plugin portal first: it serves the Kotlin plugin markers and is less rate-limited than Maven Central
         gradlePluginPortal()
+        mavenCentral()
     }
 }
 dependencyResolutionManagement {

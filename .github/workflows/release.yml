@@ -60,7 +60,7 @@ jobs:
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
           SIGNING_KEY_ALIAS: openemby
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
-        run: ./gradlew assembleRelease --no-daemon
+        run: ./gradlew assembleRelease --no-daemon -Dorg.gradle.internal.repository.max.retries=6 -Dorg.gradle.internal.repository.initial.backoff=2000
 
       - name: Publish release
         if: steps.version.outputs.exists == 'false'
