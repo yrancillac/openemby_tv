@@ -117,6 +117,9 @@ fun EmbyTvApp() {
             color = MaterialTheme.colorScheme.background
         ) {
             BuildGradientBackground(context = context, themeColor = currentThemeColor) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    com.xxxx.emby_tv.ui.LocalAppNavController provides navController
+                ) {
                 NavHost(
                     navController = navController,
                     startDestination = "loading"
@@ -239,6 +242,23 @@ fun EmbyTvApp() {
                     }
 
                     // 更新页面
+                    // Fork: offline downloads
+                    composable("downloads") {
+                        com.xxxx.emby_tv.ui.DownloadsScreen(
+                            onPlay = { id -> navController.navigate("offline_player/$id") }
+                        )
+                    }
+                    composable(
+                        "offline_player/{itemId}",
+                        arguments = listOf(navArgument("itemId") { type = NavType.StringType })
+                    ) { backStackEntry ->
+                        val itemId = backStackEntry.arguments?.getString("itemId") ?: ""
+                        com.xxxx.emby_tv.ui.OfflinePlayerScreen(
+                            itemId = itemId,
+                            onExit = { navController.popBackStack() }
+                        )
+                    }
+
                     composable("update") {
                         UpdateScreen(
                             mainViewModel = mainViewModel
@@ -373,6 +393,7 @@ fun EmbyTvApp() {
                             }
                         )
                     }
+                }
                 }
             }
         }

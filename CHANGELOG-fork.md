@@ -1,3 +1,11 @@
+OpenEmby YaYa 2.0.30-yaya.9
+
+- Offline downloads, like the official Emby app: long-press a film or an episode and choose Download (or "Download all episodes" on a series or season). The original file is saved on the device with its poster and external subtitles; downloads continue in the background, resume after a network cut and can be paused.
+- New Downloads screen (Menu > Downloads), usable without any network: play, pause / resume, retry, remove, free space shown. When the server can't be reached at start-up, the app opens it automatically.
+- Offline player with touch and remote controls, audio / subtitle choice, resume where you stopped. What you watched offline is sent back to Emby when the server is reachable again.
+- Touch screen support (tablets): tap to open, long press for the item menu, tap during playback to show the controls, tap on the progress bar to jump.
+- Starting the app without network no longer erases the saved login.
+
 OpenEmby YaYa 2.0.30-yaya.8
 
 - New in-app updater: downloads through the app's own network settings (proxy, certificates), resumes interrupted downloads, retries automatically, shows the reason when it fails, has a Retry button, and checks the file before installing. Fixes updates stuck at 0%.

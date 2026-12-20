@@ -8,7 +8,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Surface
+import com.xxxx.emby_tv.ui.touch.Surface
 import androidx.tv.material3.Text
 import androidx.tv.material3.Border
 import androidx.compose.foundation.layout.*
@@ -90,6 +90,7 @@ fun BuildItem(
     // TV 端核心组件：Surface 自动处理焦点缩放、边框和点击
     Surface(
         onClick = onItemClick,
+        touchLongClick = onLongClick,
         shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(12.dp)),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(

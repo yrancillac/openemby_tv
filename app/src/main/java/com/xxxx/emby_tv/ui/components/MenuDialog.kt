@@ -1,5 +1,6 @@
 package com.xxxx.emby_tv.ui.components
 
+import com.xxxx.emby_tv.ui.touch.touchClickable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
@@ -13,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SwitchAccount
 import androidx.compose.material.icons.filled.SystemUpdate
@@ -31,6 +33,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.*
+import com.xxxx.emby_tv.ui.touch.Surface
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.xxxx.emby_tv.R
@@ -50,7 +53,8 @@ fun MenuDialog(
     onSwitchAccount: (() -> Unit)? = null,
     onSearch: (() -> Unit)? = null,
     onSettings: (() -> Unit)? = null,
-    isShowLogout: Boolean = true
+    isShowLogout: Boolean = true,
+    onDownloads: (() -> Unit)? = null,
 ) {
     // 获取当前应用的主题色，用于焦点高亮
     val currentPrimaryColor = MaterialTheme.colorScheme.secondary
@@ -108,6 +112,18 @@ fun MenuDialog(
                                     text = stringResource(R.string.search),
                                     icon = Icons.Filled.Search,
                                     onClick = { onSearch(); onDismiss() },
+                                    primaryColor = currentPrimaryColor
+                                )
+                            }
+                        }
+
+                        // Fork: offline downloads
+                        if (onDownloads != null) {
+                            menuItems.add {
+                                MenuListItem(
+                                    text = stringResource(R.string.offline_downloads),
+                                    icon = Icons.Filled.Download,
+                                    onClick = { onDownloads(); onDismiss() },
                                     primaryColor = currentPrimaryColor
                                 )
                             }
@@ -187,7 +203,7 @@ fun MenuListItem(
     ListItem(
         selected = false,
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.touchClickable(onClick = onClick),
         scale = ListItemDefaults.scale(focusedScale = 1.05f),
         shape = ListItemDefaults.shape(RoundedCornerShape(12.dp)),
         colors = ListItemDefaults.colors(

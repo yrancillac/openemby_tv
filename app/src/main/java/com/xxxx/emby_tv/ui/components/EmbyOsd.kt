@@ -47,6 +47,8 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -57,7 +59,7 @@ import androidx.compose.foundation.border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Surface
+import com.xxxx.emby_tv.ui.touch.Surface
 import androidx.tv.material3.Text
 import com.xxxx.emby_tv.R
 import java.text.SimpleDateFormat
@@ -222,6 +224,15 @@ private fun SeekBar(position: Long, duration: Long, buffered: Long, onSeekBy: (L
             .fillMaxWidth()
             .height(20.dp)
             .onFocusChanged { focused = it.isFocused }
+            // Fork: tap on the bar (touch screen) jumps to that point
+            .pointerInput(duration, position) {
+                detectTapGestures { offset ->
+                    if (duration > 0 && size.width > 0) {
+                        val target = (offset.x / size.width * duration).toLong()
+                        onSeekBy(target - position)
+                    }
+                }
+            }
             .onKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
                 when (event.key) {

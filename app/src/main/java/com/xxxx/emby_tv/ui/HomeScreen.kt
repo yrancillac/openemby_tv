@@ -57,10 +57,30 @@ fun HomeScreen(
     val isLoading = homeViewModel.isLoading
     val errorMessage = homeViewModel.errorMessage
 
+    // Fork: offline mode. When the server can't be reached, offer the downloads.
+    var serverUnreachable by remember { mutableStateOf(false) }
     LaunchedEffect(errorMessage) {
         if (errorMessage != null) {
-            android.widget.Toast.makeText(context, errorMessage, android.widget.Toast.LENGTH_LONG).show()
+            if (libraryLatestItems.isNullOrEmpty()) {
+                serverUnreachable = true
+                com.xxxx.emby_tv.data.download.OfflineDownloads.ensureLoaded(context)
+                val hasDownloads = com.xxxx.emby_tv.data.download.OfflineDownloads.items.value.any {
+                    it.status == com.xxxx.emby_tv.data.download.OfflineItem.STATUS_DONE
+                }
+                if (hasDownloads && navController.currentDestination?.route == "home") {
+                    navController.navigate("downloads")
+                }
+            } else {
+                android.widget.Toast.makeText(context, errorMessage, android.widget.Toast.LENGTH_LONG).show()
+            }
             homeViewModel.clearError()
+        }
+    }
+    LaunchedEffect(libraryLatestItems) {
+        if (!libraryLatestItems.isNullOrEmpty()) {
+            serverUnreachable = false
+            // Back online: send what was watched offline to Emby
+            runCatching { com.xxxx.emby_tv.data.download.OfflineDownloads.syncWatchState(context) }
         }
     }
 
@@ -94,6 +114,10 @@ fun HomeScreen(
             onSettings = {
                 showMenu = false
                 navController.navigate("settings")
+            },
+            onDownloads = {
+                showMenu = false
+                navController.navigate("downloads")
             }
         )
     }
@@ -154,6 +178,22 @@ fun HomeScreen(
         )
 
         Spacer(modifier = Modifier.height(8.dp))
+
+        if (serverUnreachable) {
+            Row(
+                modifier = Modifier.padding(horizontal = 32.dp, vertical = 12.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.offline_server_unreachable),
+                    color = Color.White,
+                    modifier = Modifier.padding(end = 16.dp)
+                )
+                com.xxxx.emby_tv.ui.touch.Button(onClick = { navController.navigate("downloads") }) {
+                    Text(stringResource(R.string.offline_open_downloads))
+                }
+            }
+        }
 
         // 数据未加载完成时显示 Loading 组件
 //        if(isLoading){

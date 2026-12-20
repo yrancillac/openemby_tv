@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.tv.material3.*
+import com.xxxx.emby_tv.ui.touch.Button
+import com.xxxx.emby_tv.ui.touch.Surface
 import com.xxxx.emby_tv.LocalServer
 import com.xxxx.emby_tv.QrCodeUtils
 import com.xxxx.emby_tv.R

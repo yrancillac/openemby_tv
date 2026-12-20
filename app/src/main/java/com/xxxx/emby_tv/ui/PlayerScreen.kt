@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.tv.material3.*
+import com.xxxx.emby_tv.ui.touch.Button
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -31,6 +32,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onKeyEvent
+import com.xxxx.emby_tv.ui.touch.touchClickable
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.Key
@@ -2009,13 +2011,14 @@ fun PlayerScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color.Black)
-                .clickable(enabled = true, onClick = {
-                    if (isPlaying) {
-                        player.pause()
-                        isShowInfo = true
+                // Fork: a tap (touch screen) shows / hides the playback controls
+                .touchClickable(onClick = {
+                    if (osdVisible) {
+                        osdVisible = false
                     } else {
-                        player.play()
                         isShowInfo = false
+                        osdInteraction = System.currentTimeMillis()
+                        osdVisible = true
                     }
                 })
                 .onPreviewKeyEvent { event ->

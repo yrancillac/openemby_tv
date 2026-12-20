@@ -21,6 +21,10 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CheckCircleOutline
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.DownloadDone
+import androidx.compose.material.icons.filled.Downloading
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.PlayArrow
@@ -29,6 +33,7 @@ import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,7 +58,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Icon
-import androidx.tv.material3.Surface
+import com.xxxx.emby_tv.ui.touch.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import com.xxxx.emby_tv.R
@@ -114,6 +119,11 @@ fun ItemActionsDialog(
     val failedText = stringResource(R.string.item_action_failed)
 
     val deleteFailedText = stringResource(R.string.item_action_delete_failed)
+    val addedFmt = stringResource(R.string.offline_added).replace("%1\$d", "%d")
+    val alreadyText = stringResource(R.string.offline_already)
+    val navController = com.xxxx.emby_tv.ui.LocalAppNavController.current
+    LaunchedEffect(Unit) { com.xxxx.emby_tv.data.download.OfflineDownloads.ensureLoaded(context) }
+    val offlineItems by com.xxxx.emby_tv.data.download.OfflineDownloads.items.collectAsState()
 
     fun runAsync(isDelete: Boolean = false, block: suspend () -> Boolean) {
         scope.launch {
@@ -182,6 +192,41 @@ fun ItemActionsDialog(
         if (resumeTicks > 0) {
             add(ItemAction(Icons.Default.VisibilityOff, stringResource(R.string.item_action_hide_resume)) {
                 runAsync { repository.hideFromResume(itemId) }
+            })
+        }
+        // Fork: offline downloads
+        val offline = offlineItems.firstOrNull { it.id == itemId }
+        val isDownloadable = current.type == "Movie" || current.type == "Episode" || current.type == "Video" ||
+            current.type == "MusicVideo"
+        if (offline != null && offline.status == com.xxxx.emby_tv.data.download.OfflineItem.STATUS_DONE) {
+            add(ItemAction(Icons.Default.DownloadDone, stringResource(R.string.offline_watch_offline)) {
+                onDismiss(); navController?.navigate("offline_player/$itemId")
+            })
+        }
+        if (offline != null) {
+            if (offline.status != com.xxxx.emby_tv.data.download.OfflineItem.STATUS_DONE) {
+                add(ItemAction(Icons.Default.Downloading, stringResource(R.string.offline_in_downloads, offline.progressPercent)) {
+                    onDismiss(); navController?.navigate("downloads")
+                })
+            }
+            add(ItemAction(Icons.Default.DeleteOutline, stringResource(R.string.offline_remove)) {
+                com.xxxx.emby_tv.data.download.OfflineDownloads.remove(context, itemId)
+                onDismiss()
+            })
+        } else if (isDownloadable || isFolderLike && current.type != "BoxSet") {
+            val label = if (isFolderLike) stringResource(R.string.offline_download_all) else stringResource(R.string.offline_download)
+            add(ItemAction(Icons.Default.Download, label) {
+                scope.launch {
+                    val n = runCatching { com.xxxx.emby_tv.data.download.OfflineDownloads.enqueue(context, current) }
+                        .getOrDefault(-1)
+                    val msg = when {
+                        n > 0 -> addedFmt.format(n)
+                        n == 0 -> alreadyText
+                        else -> failedText
+                    }
+                    Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                    onDismiss()
+                }
             })
         }
         if (canDelete) {

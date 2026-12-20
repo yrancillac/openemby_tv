@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.*
+import com.xxxx.emby_tv.ui.touch.Surface
 import com.xxxx.emby_tv.R
 import com.xxxx.emby_tv.data.session.AccountInfo
 import com.xxxx.emby_tv.ui.viewmodel.MainViewModel

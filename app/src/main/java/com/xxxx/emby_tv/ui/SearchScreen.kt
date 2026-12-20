@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.*
+import com.xxxx.emby_tv.ui.touch.Surface
 import com.xxxx.emby_tv.LocalServer
 import com.xxxx.emby_tv.QrCodeUtils
 import com.xxxx.emby_tv.R

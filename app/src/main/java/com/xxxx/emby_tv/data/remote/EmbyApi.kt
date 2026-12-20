@@ -82,12 +82,13 @@ object EmbyApi {
         userId: String,
         apiKey: String
     ): Boolean = withContext(Dispatchers.IO) {
-        try {
-            val url = "$serverUrl/Users/$userId?X-Emby-Token=$apiKey"
-            val request = Request.Builder().url(url).get().build()
-            HttpClient.getClient(context).newCall(request).execute().use { it.isSuccessful }
-        } catch (e: Exception) {
-            false
+        // Fork: a network error (offline, plane mode) must NOT be reported as an invalid key,
+        // otherwise the saved login is erased and downloads can't be reached offline.
+        // Only an explicit 401/403 from the server invalidates the credentials.
+        val url = "$serverUrl/Users/$userId?X-Emby-Token=$apiKey"
+        val request = Request.Builder().url(url).get().build()
+        HttpClient.getClient(context).newCall(request).execute().use {
+            it.code != 401 && it.code != 403
         }
     }
 
@@ -669,6 +670,38 @@ object EmbyApi {
      * Fork: simple POST actions used by the long-press item menu
      * (mark played/unplayed, hide from Continue Watching, delete).
      */
+    /** Fork: item with its media sources and streams (needed to download it). */
+    suspend fun getItemForDownload(
+        context: Context,
+        serverUrl: String,
+        apiKey: String,
+        deviceId: String,
+        userId: String,
+        itemId: String
+    ): BaseItemDto = httpAsBaseItemDto(
+        context, serverUrl, apiKey, deviceId,
+        "/Users/$userId/Items/$itemId?Fields=MediaSources,MediaStreams,Overview,ProductionYear,RunTimeTicks,Path&X-Emby-Token=$apiKey"
+    )
+
+    /** Fork: POST with a JSON body. */
+    suspend fun postJson(
+        context: Context,
+        serverUrl: String,
+        apiKey: String,
+        deviceId: String,
+        path: String,
+        body: Any
+    ): Boolean {
+        return try {
+            val sep = if (path.contains("?")) "&" else "?"
+            httpStream(context, serverUrl, apiKey, deviceId, "$path${sep}X-Emby-Token=$apiKey", "POST", body) { _ -> Unit }
+            true
+        } catch (e: Exception) {
+            ErrorHandler.logError("EmbyApi", "post failed: $path", e)
+            false
+        }
+    }
+
     suspend fun postAction(
         context: Context,
         serverUrl: String,

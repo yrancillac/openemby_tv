@@ -422,4 +422,25 @@
     <string name="item_action_done">完成</string>
     <string name="item_action_failed">操作失败</string>
     <string name="item_action_delete_failed">服务器拒绝删除。请在 Emby 中为该用户开启“允许删除媒体”。</string>
+    <string name="offline_downloads">下载</string>
+    <string name="offline_downloading">正在下载离线内容…</string>
+    <string name="offline_download">下载</string>
+    <string name="offline_download_all">下载全部剧集</string>
+    <string name="offline_remove">删除下载</string>
+    <string name="offline_queued">等待中</string>
+    <string name="offline_paused">已暂停</string>
+    <string name="offline_failed">失败</string>
+    <string name="offline_done">已下载</string>
+    <string name="offline_pause">暂停</string>
+    <string name="offline_resume">继续</string>
+    <string name="offline_retry">重试</string>
+    <string name="offline_play">播放</string>
+    <string name="offline_empty">暂无下载。长按电影、剧集或节目并选择“下载”。</string>
+    <string name="offline_free_space">本设备剩余空间：%1$s</string>
+    <string name="offline_added">已添加 %1$d 项到下载</string>
+    <string name="offline_already">已在下载中</string>
+    <string name="offline_server_unreachable">无法连接服务器。已下载的内容仍可离线观看。</string>
+    <string name="offline_open_downloads">打开下载</string>
+    <string name="offline_in_downloads">已在下载 (%1$d%%)</string>
+    <string name="offline_watch_offline">播放已下载的副本</string>
 </resources>

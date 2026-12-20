@@ -515,6 +515,25 @@ class EmbyRepository private constructor(private val context: Context) {
 
     suspend fun deleteItem(itemId: String) = post("/Items/$itemId/Delete")
 
+    // === Fork: offline downloads ===
+
+    suspend fun getItemForDownload(itemId: String): BaseItemDto {
+        requireLoggedIn()
+        return EmbyApi.getItemForDownload(
+            context, session.serverUrl!!, session.apiKey!!, session.deviceId, session.userId!!, itemId
+        )
+    }
+
+    /** Pushes the offline watch position / played flag back to the server. */
+    suspend fun updateUserData(itemId: String, positionTicks: Long, played: Boolean): Boolean {
+        requireLoggedIn()
+        return EmbyApi.postJson(
+            context, session.serverUrl!!, session.apiKey!!, session.deviceId,
+            "/Users/${session.userId}/Items/$itemId/UserData",
+            mapOf("PlaybackPositionTicks" to positionTicks, "Played" to played)
+        )
+    }
+
     // === 内部方法 ===
 
     private fun requireLoggedIn() {
