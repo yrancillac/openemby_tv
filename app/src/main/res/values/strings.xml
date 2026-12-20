@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">OpenEmby TV</string>
+    <string name="app_name">OpenEmby YaYa</string>
     <string name="new_version_available">New version available: %1$s</string>
     <string name="server_url">Server URL</string>
     <string name="host">Host</string>
@@ -52,7 +52,7 @@
     <string name="fps_suffix">fps</string>
     <string name="playback_correction_off">Off</string>
     <string name="playback_correction_server">Server transcode to H.264</string>
-    <string name="footer_notice">This is a free open-source Emby client for learning and technical exchange; it does not collect any personal information, and commercial use is prohibited.\nRepository: https://github.com/shareven/openemby_tv</string>
+    <string name="footer_notice">This is a free open-source Emby client for learning and technical exchange; it does not collect any personal information, and commercial use is prohibited.\nPersonal fork of https://github.com/shareven/openemby_tv (CC BY-NC 4.0)</string>
 
     <string name="Unknown">Unknown reason</string>
     <string name="ContainerNotSupported">Container not supported</string>
@@ -387,4 +387,15 @@
     <string name="source_pref_hdr_first">HDR first</string>
     <string name="source_pref_smooth">Smooth first (lower bitrate)</string>
     <string name="source_pref_default">Default order</string>
+    <!-- Fork: compatibility options -->
+    <string name="fork_audio_output">Audio output</string>
+    <string name="fork_audio_auto">Auto (direct, passthrough allowed)</string>
+    <string name="fork_audio_pcm">Decode in the app (PCM, no passthrough)</string>
+    <string name="fork_audio_server">Server converts surround audio (AAC)</string>
+    <string name="fork_tunneling">Tunneled playback</string>
+    <string name="fork_tunneling_off">Off (recommended)</string>
+    <string name="fork_tunneling_on">On when supported</string>
+    <string name="fork_max_quality">Max streaming quality</string>
+    <string name="fork_quality_original">Original (no limit)</string>
+    <string name="fork_quality_mbps">%1$d Mbps</string>
 </resources>

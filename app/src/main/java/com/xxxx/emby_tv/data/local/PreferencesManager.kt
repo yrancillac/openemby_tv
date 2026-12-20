@@ -27,6 +27,25 @@ class PreferencesManager(context: Context) {
         get() = prefs.getBoolean(KEY_DISABLE_HEVC, false)
         set(value) = prefs.edit().putBoolean(KEY_DISABLE_HEVC, value).apply()
 
+    // === Fork: compatibility playback options ===
+    // Tunneled playback (video+audio sent together to the TV hardware). Off by default:
+    // several Xiaomi/MStar TVs freeze at 00:00 with EAC3/DTS when tunneling is on.
+    var tunnelingEnabled: Boolean
+        get() = prefs.getBoolean(KEY_TUNNELING_ENABLED, false)
+        set(value) = prefs.edit().putBoolean(KEY_TUNNELING_ENABLED, value).apply()
+
+    // 0: Auto (direct play, passthrough allowed)
+    // 1: Decode in the app to PCM (no passthrough / bitstream)
+    // 2: Server converts surround audio (EAC3/DTS/TrueHD...) to AAC, video untouched
+    var audioOutputMode: Int
+        get() = prefs.getInt(KEY_AUDIO_OUTPUT_MODE, AUDIO_MODE_AUTO)
+        set(value) = prefs.edit().putInt(KEY_AUDIO_OUTPUT_MODE, value).apply()
+
+    // Max streaming bitrate in Mbps, 0 = unlimited (original quality)
+    var maxBitrateMbps: Int
+        get() = prefs.getInt(KEY_MAX_BITRATE_MBPS, 0)
+        set(value) = prefs.edit().putInt(KEY_MAX_BITRATE_MBPS, value).apply()
+
     // === 片源偏好（多版本影片记住上次选择的片源名，如 "4K HDR"/"1080p"）===
 
     var preferredMediaSourceName: String
@@ -266,6 +285,14 @@ class PreferencesManager(context: Context) {
     companion object {
         private const val KEY_LIBRARY_SORT_BY = "library_sort_by"
         private const val KEY_LIBRARY_SORT_ORDER = "library_sort_order"
+
+        private const val KEY_TUNNELING_ENABLED = "fork_tunneling_enabled"
+        private const val KEY_AUDIO_OUTPUT_MODE = "fork_audio_output_mode"
+        private const val KEY_MAX_BITRATE_MBPS = "fork_max_bitrate_mbps"
+        const val AUDIO_MODE_AUTO = 0
+        const val AUDIO_MODE_PCM = 1
+        const val AUDIO_MODE_SERVER = 2
+        val MAX_BITRATE_OPTIONS = listOf(0, 60, 40, 20, 10, 6, 3)
 
         private const val KEY_THEME_ID = "selected_theme_id"
         private const val KEY_PREFER_DIRECT_PLAY = "prefer_direct_play"

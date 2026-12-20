@@ -1,3 +1,17 @@
+# 🎬 OpenEmby YaYa
+
+> Personal, non-commercial fork of [shareven/openemby_tv](https://github.com/shareven/openemby_tv) (CC BY-NC 4.0). All credit for the original app goes to its author.
+
+What this fork adds:
+
+- **Playback compatibility options** (Settings → Playback): audio output mode (auto / decode in the app to PCM / server converts surround audio to AAC), tunneled playback on/off (off by default), max streaming quality.
+- New app icon and TV banner.
+- Separate application id (`com.yaya.openemby`) so it installs next to the original app; in-app updates come from this fork's releases.
+
+Download the APK from [Releases](https://github.com/yrancillac/openemby_tv/releases).
+
+---
+
 # 🎬 OpenEmby TV
 
 <div align="center">

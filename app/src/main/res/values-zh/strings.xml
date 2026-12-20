@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">OpenEmby TV</string>
+    <string name="app_name">OpenEmby YaYa</string>
     <string name="new_version_available">新版本可用: %1$s</string>
     <string name="info">信息</string>
     <string name="server_url">服务器地址</string>
@@ -120,7 +120,7 @@
     <string name="playback_correction">播放校正</string>
     <string name="playback_correction_off">关闭</string>
     <string name="playback_correction_server">服务器转码为H.264</string>
-    <string name="footer_notice">这是一个用于学习和技术交流的开源免费 Emby 客户端，不收集任何个人信息，禁止商业用途。\n开源地址：https://github.com/shareven/openemby_tv</string>
+    <string name="footer_notice">这是一个用于学习和技术交流的开源免费 Emby 客户端，不收集任何个人信息，禁止商业用途。\n个人分支，原项目：https://github.com/shareven/openemby_tv (CC BY-NC 4.0)</string>
 
     <string name="Unknown">未知原因</string>
     <string name="ContainerNotSupported">容器格式不受支持</string>
@@ -387,4 +387,15 @@
     <string name="source_pref_hdr_first">HDR 优先</string>
     <string name="source_pref_smooth">流畅优先（低码率）</string>
     <string name="source_pref_default">默认排序</string>
+    <!-- Fork: compatibility options -->
+    <string name="fork_audio_output">音频输出</string>
+    <string name="fork_audio_auto">自动（直连，允许直通）</string>
+    <string name="fork_audio_pcm">应用内解码（PCM，不直通）</string>
+    <string name="fork_audio_server">服务器转换环绕声（AAC）</string>
+    <string name="fork_tunneling">隧道播放</string>
+    <string name="fork_tunneling_off">关闭（推荐）</string>
+    <string name="fork_tunneling_on">支持时开启</string>
+    <string name="fork_max_quality">最大串流质量</string>
+    <string name="fork_quality_original">原画（不限制）</string>
+    <string name="fork_quality_mbps">%1$d Mbps</string>
 </resources>

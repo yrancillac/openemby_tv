@@ -79,6 +79,11 @@ fun PlaybackSettingsScreen(
     // 多片源版本优先：0 杜比视界优先 / 1 HDR优先 / 2 流畅优先 / 3 默认排序
     var sourcePref by remember { mutableIntStateOf(prefs.sourcePreference) }
 
+    // Fork: compatibility options
+    var audioMode by remember { mutableIntStateOf(prefs.audioOutputMode) }
+    var tunnelingOn by remember { mutableStateOf(prefs.tunnelingEnabled) }
+    var maxBitrate by remember { mutableIntStateOf(prefs.maxBitrateMbps) }
+
     // 跳过片头
     var autoSkipIntro by remember { mutableStateOf(prefs.autoSkipIntro) }
 
@@ -166,14 +171,78 @@ fun PlaybackSettingsScreen(
                     contentPadding = PaddingValues(vertical = 4.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    // ===== Fork: audio output =====
+                    item { SectionTitle(stringResource(R.string.fork_audio_output)) }
+                    item {
+                        SettingOptionRow(
+                            title = stringResource(R.string.fork_audio_auto),
+                            isSelected = audioMode == PreferencesManager.AUDIO_MODE_AUTO,
+                            isFirst = true,
+                            focusRequester = firstFocusRequester
+                        ) {
+                            audioMode = PreferencesManager.AUDIO_MODE_AUTO
+                            prefs.audioOutputMode = audioMode
+                        }
+                    }
+                    item {
+                        SettingOptionRow(
+                            title = stringResource(R.string.fork_audio_pcm),
+                            isSelected = audioMode == PreferencesManager.AUDIO_MODE_PCM
+                        ) {
+                            audioMode = PreferencesManager.AUDIO_MODE_PCM
+                            prefs.audioOutputMode = audioMode
+                        }
+                    }
+                    item {
+                        SettingOptionRow(
+                            title = stringResource(R.string.fork_audio_server),
+                            isSelected = audioMode == PreferencesManager.AUDIO_MODE_SERVER
+                        ) {
+                            audioMode = PreferencesManager.AUDIO_MODE_SERVER
+                            prefs.audioOutputMode = audioMode
+                        }
+                    }
+
+                    // ===== Fork: tunneling =====
+                    item { SectionTitle(stringResource(R.string.fork_tunneling)) }
+                    item {
+                        SettingOptionRow(
+                            title = stringResource(R.string.fork_tunneling_off),
+                            isSelected = !tunnelingOn
+                        ) {
+                            tunnelingOn = false
+                            prefs.tunnelingEnabled = false
+                        }
+                    }
+                    item {
+                        SettingOptionRow(
+                            title = stringResource(R.string.fork_tunneling_on),
+                            isSelected = tunnelingOn
+                        ) {
+                            tunnelingOn = true
+                            prefs.tunnelingEnabled = true
+                        }
+                    }
+
+                    // ===== Fork: max streaming quality =====
+                    item { SectionTitle(stringResource(R.string.fork_max_quality)) }
+                    items(PreferencesManager.MAX_BITRATE_OPTIONS) { mbps ->
+                        SettingOptionRow(
+                            title = if (mbps == 0) stringResource(R.string.fork_quality_original)
+                            else stringResource(R.string.fork_quality_mbps, mbps),
+                            isSelected = maxBitrate == mbps
+                        ) {
+                            maxBitrate = mbps
+                            prefs.maxBitrateMbps = mbps
+                        }
+                    }
+
                     // ===== 外部播放器偏好 =====
                     item { SectionTitle(stringResource(R.string.external_player_preference)) }
                     item {
                         SettingOptionRow(
                             title = stringResource(R.string.external_player_never),
-                            isSelected = externalMode == 0,
-                            isFirst = true,
-                            focusRequester = firstFocusRequester
+                            isSelected = externalMode == 0
                         ) {
                             externalMode = 0
                             prefs.externalPlayerMode = 0

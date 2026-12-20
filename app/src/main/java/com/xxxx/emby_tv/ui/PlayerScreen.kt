@@ -354,7 +354,11 @@ fun PlayerScreen(
 
     // 倍速专用 PCM 模式：非 1.0 倍速时屏蔽编码直通（直通流无法 Sonic 变速），
     // 需用仅 PCM 的音频管线构建播放器；初值与已保存倍速一致，避免进入时立即重建
-    var speedPcmMode by remember { mutableStateOf(preferencesManager.playbackSpeed != 1.0f) }
+    // Fork: user can force in-app PCM decoding (no passthrough) from the playback settings
+    val forcePcmAudio = remember {
+        preferencesManager.audioOutputMode == PreferencesManager.AUDIO_MODE_PCM
+    }
+    var speedPcmMode by remember { mutableStateOf(preferencesManager.playbackSpeed != 1.0f || forcePcmAudio) }
 
     // 字幕位置设置 - 从 PreferencesManager 加载保存的值
     var subtitleBottomPadding by remember(preferencesManager.subtitleBottomPadding) { mutableFloatStateOf(preferencesManager.subtitleBottomPadding) }
@@ -409,7 +413,8 @@ fun PlayerScreen(
                     .build()
 
                 // 2. 动态判断隧道模式：仅在电视支持且非音频软解时开启
-                isTunnelingSafe = checkActualHardwareTunnelingSupport()
+                // Fork: tunneling only when the user enabled it in settings
+                isTunnelingSafe = preferencesManager.tunnelingEnabled && checkActualHardwareTunnelingSupport()
 
                 setParameters(
                     baseParameters.buildUpon()
@@ -843,7 +848,7 @@ fun PlayerScreen(
     // 另：渲染器重建期间 setPlaybackSpeed 可能被旧配置异步重置回 1.0，且读回值存在
     // 假阳性，故窗口期内无条件持续重发，保证最后一次落在最终配置上。
     LaunchedEffect(player, playbackSpeed, isTunnelingSafe) {
-        val wantForcePcm = playbackSpeed != 1.0f
+        val wantForcePcm = playbackSpeed != 1.0f || forcePcmAudio
         val wantTunneling = isTunnelingSafe && playbackSpeed == 1.0f
         Log.i(
             SPEED_TUNNEL_TAG,
@@ -1310,7 +1315,12 @@ fun PlayerScreen(
             var path = source?.directStreamUrl
 
             // 如果强制转码(correction=1) 或者 没有直链(path=null)，则尝试使用转码链接
-            if (playbackCorrection == 1 || path == null) {
+            // Fork: when the user asked the server to convert audio or capped the bitrate,
+            // the server answers with a transcoding URL that must be used instead of the direct one
+            val forkWantsServerStream =
+                preferencesManager.audioOutputMode == PreferencesManager.AUDIO_MODE_SERVER ||
+                    preferencesManager.maxBitrateMbps > 0
+            if (playbackCorrection == 1 || path == null || forkWantsServerStream) {
                 val transcodeUrl = source?.transcodingUrl
                 if (transcodeUrl != null) {
                     path = transcodeUrl
