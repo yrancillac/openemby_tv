@@ -56,6 +56,20 @@ fun MediaDetailScreen(
     
     val mediaInfo = detailViewModel.mediaInfo
     val playButtonFocusRequester = remember { FocusRequester() }
+    // Fork: long-press menu on episodes
+    var actionItem by remember { mutableStateOf<BaseItemDto?>(null) }
+    actionItem?.let { target ->
+        com.xxxx.emby_tv.ui.components.ItemActionsDialog(
+            item = target,
+            onDismiss = { actionItem = null },
+            onPlay = { item, fromStart ->
+                onNavigateToPlayer(
+                    if (fromStart) item.copy(userData = item.userData?.copy(playbackPositionTicks = 0L)) else item
+                )
+            },
+            onOpen = { id -> onNavigateToSeries(id) }
+        )
+    }
 
     // Series Data State
     var seasons by remember { mutableStateOf<List<BaseItemDto>?>(null) }
@@ -354,7 +368,8 @@ fun MediaDetailScreen(
                                             isMyLibrary = false,
                                             isShowOverview = true,
                                             serverUrl = serverUrl,
-                                            onItemClick = { onNavigateToPlayer(episode) }
+                                            onItemClick = { onNavigateToPlayer(episode) },
+                                            onLongClick = { actionItem = episode }
                                         )
                                     }
                                 }

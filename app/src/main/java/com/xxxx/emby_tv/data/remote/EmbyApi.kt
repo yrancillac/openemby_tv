@@ -443,13 +443,15 @@ object EmbyApi {
         mediaSourceId: String? = null
     ): MediaDto = withContext(Dispatchers.IO) {
         try {
-            val body = buildPlaybackInfoBody(context, disableHevc)
+            val maxMbps = com.xxxx.emby_tv.data.local.PreferencesManager(context).maxBitrateMbps
+            val maxBitrate = if (maxMbps > 0) maxMbps * 1_000_000 else 200_000_000
+            val body = buildPlaybackInfoBody(context, disableHevc, maxBitrate)
 
             val url = "/Items/$mediaId/PlaybackInfo?UserId=$userId" +
                     "&StartTimeTicks=$startTimeTicks" +
                     "&IsPlayback=true" +
                     "&AutoOpenLiveStream=true" +
-                    "&MaxStreamingBitrate=200000000" +
+                    "&MaxStreamingBitrate=$maxBitrate" +
                     "&X-Emby-Token=$apiKey" +
                     "&X-Emby-Language=zh-cn" +
                     "&reqformat=json" +
@@ -664,6 +666,27 @@ object EmbyApi {
     }
 
     /**
+     * Fork: simple POST actions used by the long-press item menu
+     * (mark played/unplayed, hide from Continue Watching, delete).
+     */
+    suspend fun postAction(
+        context: Context,
+        serverUrl: String,
+        apiKey: String,
+        deviceId: String,
+        path: String
+    ): Boolean {
+        return try {
+            val sep = if (path.contains("?")) "&" else "?"
+            httpStream(context, serverUrl, apiKey, deviceId, "$path${sep}X-Emby-Token=$apiKey", "POST", null) { _ -> Unit }
+            true
+        } catch (e: Exception) {
+            ErrorHandler.logError("EmbyApi", "action failed: $path", e)
+            false
+        }
+    }
+
+    /**
      * 取消收藏
      */
     suspend fun removeFromFavorites(
@@ -710,7 +733,7 @@ object EmbyApi {
      * 获取最新版本信息
      */
     suspend fun getNewVersion(context: Context): JsonObject = withContext(Dispatchers.IO) {
-        val url = "https://api.github.com/repos/shareven/openemby_tv/releases/latest"
+        val url = "https://api.github.com/repos/yrancillac/openemby_tv/releases/latest"
         val request = Request.Builder()
             .url(url)
             .addHeader("Accept", "application/json")
@@ -966,7 +989,16 @@ object EmbyApi {
             val finalLevel = if (actualDisableHevc) 51 else if (rawLevel > 62) 62 else rawLevel
 
             val supportedVideo = videoCodecs.joinToString(",")
+            // Fork: user-selected compatibility options
+            val forkPrefs = com.xxxx.emby_tv.data.local.PreferencesManager(context)
+            val serverAudioMode =
+                forkPrefs.audioOutputMode == com.xxxx.emby_tv.data.local.PreferencesManager.AUDIO_MODE_SERVER
+            if (serverAudioMode) {
+                // Only advertise simple codecs so the server converts surround audio to AAC
+                audioCodecs.retainAll(listOf("aac", "mp3", "flac", "opus", "vorbis", "alac"))
+            }
             val supportedAudio = audioCodecs.joinToString(",")
+            val streamingTranscodeAudio = if (serverAudioMode) "aac,mp3" else "aac,ac3,eac3,mp3"
 
             val deviceProfile = JsonObject().apply {
                 addProperty("MaxStaticBitrate", maxStreamingBitrate)
@@ -1017,7 +1049,7 @@ object EmbyApi {
                     add(JsonObject().apply {
                         addProperty("Container", "ts")
                         addProperty("Type", "Video")
-                        addProperty("AudioCodec", "aac,ac3,eac3,mp3")
+                        addProperty("AudioCodec", streamingTranscodeAudio)
                         addProperty("VideoCodec", if (actualDisableHevc) "h264" else supportedVideo)
                         addProperty("Context", "Streaming")
                         addProperty("Protocol", "hls")
@@ -1051,12 +1083,14 @@ object EmbyApi {
 
                 add("CodecProfiles", JsonArray().apply {
                     // 1. 声明高级音频支持，并解除声道限制（针对 7.1 声道原盘）
-                    add(createCodecProfileAudio("truehd", maxChannels = 8))
-                    add(createCodecProfileAudio("mlp", maxChannels = 8))
-                    add(createCodecProfileAudio("dca", maxChannels = 8)) // DTS / DTS-HD / DTS:X
-                    add(createCodecProfileAudio("dts", maxChannels = 8))
-                    add(createCodecProfileAudio("ac3", maxChannels = 6))
-                    add(createCodecProfileAudio("eac3", maxChannels = 8))
+                    if (!serverAudioMode) {
+                        add(createCodecProfileAudio("truehd", maxChannels = 8))
+                        add(createCodecProfileAudio("mlp", maxChannels = 8))
+                        add(createCodecProfileAudio("dca", maxChannels = 8)) // DTS / DTS-HD / DTS:X
+                        add(createCodecProfileAudio("dts", maxChannels = 8))
+                        add(createCodecProfileAudio("ac3", maxChannels = 6))
+                        add(createCodecProfileAudio("eac3", maxChannels = 8))
+                    }
 
                     // 2. 基础音频支持
                     add(createCodecProfileAudio("aac"))

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">OpenEmby TV</string>
+    <string name="app_name">OpenEmby YaYa</string>
     <string name="new_version_available">New version available: %1$s</string>
     <string name="server_url">Server URL</string>
     <string name="host">Host</string>
@@ -52,7 +52,7 @@
     <string name="fps_suffix">fps</string>
     <string name="playback_correction_off">Off</string>
     <string name="playback_correction_server">Server transcode to H.264</string>
-    <string name="footer_notice">This is a free open-source Emby client for learning and technical exchange; it does not collect any personal information, and commercial use is prohibited.\nRepository: https://github.com/shareven/openemby_tv</string>
+    <string name="footer_notice">This is a free open-source Emby client for learning and technical exchange; it does not collect any personal information, and commercial use is prohibited.\nPersonal fork of https://github.com/shareven/openemby_tv (CC BY-NC 4.0)</string>
 
     <string name="Unknown">Unknown reason</string>
     <string name="ContainerNotSupported">Container not supported</string>
@@ -387,4 +387,39 @@
     <string name="source_pref_hdr_first">HDR first</string>
     <string name="source_pref_smooth">Smooth first (lower bitrate)</string>
     <string name="source_pref_default">Default order</string>
+    <!-- Fork: compatibility options -->
+    <string name="fork_audio_output">Audio output</string>
+    <string name="fork_audio_auto">Auto (direct, passthrough allowed)</string>
+    <string name="fork_audio_pcm">Decode in the app (PCM, no passthrough)</string>
+    <string name="fork_audio_server">Server converts surround audio (AAC)</string>
+    <string name="fork_tunneling">Tunneled playback</string>
+    <string name="fork_tunneling_off">Off (recommended)</string>
+    <string name="fork_tunneling_on">On when supported</string>
+    <string name="fork_max_quality">Max streaming quality</string>
+    <string name="fork_quality_original">Original (no limit)</string>
+    <string name="fork_quality_mbps">%1$d Mbps</string>
+    <string name="osd_ends_at">Ends at %1$s</string>
+    <string name="osd_previous">Previous</string>
+    <string name="osd_next">Next</string>
+    <string name="osd_rewind">Back 10 s</string>
+    <string name="osd_forward">Forward 30 s</string>
+    <string name="osd_play_pause">Play / Pause</string>
+    <string name="osd_favorite">Favorite</string>
+    <string name="osd_stats">Playback info</string>
+    <string name="osd_settings">Settings</string>
+    <string name="item_action_play">Play</string>
+    <string name="item_action_resume">Resume</string>
+    <string name="item_action_play_from_start">Play from beginning</string>
+    <string name="item_action_open">Open</string>
+    <string name="item_action_go_to_series">Go to series</string>
+    <string name="item_action_mark_played">Mark played</string>
+    <string name="item_action_mark_unplayed">Mark unplayed</string>
+    <string name="item_action_add_favorite">Add to favorites</string>
+    <string name="item_action_remove_favorite">Remove from favorites</string>
+    <string name="item_action_hide_resume">Remove from Continue Watching</string>
+    <string name="item_action_delete">Delete</string>
+    <string name="item_action_delete_confirm">Delete this item from the server? The file will be removed from disk.</string>
+    <string name="item_action_done">Done</string>
+    <string name="item_action_failed">Action failed</string>
+    <string name="item_action_delete_failed">Delete refused by the server. In Emby, allow media deletion for this user (Users &gt; Profile &gt; Allow media deletion).</string>
 </resources>

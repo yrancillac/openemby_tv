@@ -22,11 +22,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.xxxx.emby_tv"
+        applicationId = "com.yaya.openemby"
         minSdk = 23
         targetSdk = 36
-        versionName = "2.0.30"
-         versionCode = 230
+        versionName = "2.0.30-yaya.4"
+        versionCode = 23004
 //        versionCode = 92
 
     }
@@ -37,21 +37,25 @@ android {
     }
     // AGP 9 内置 Kotlin：jvmTarget 自动与 targetCompatibility 对齐，无需 kotlinOptions
 
-     signingConfigs {
-        create("release") {
-            keyAlias = keystoreProperties["keyAlias"] as String
-            keyPassword = keystoreProperties["keyPassword"] as String
-            storeFile = keystoreProperties["storeFile"]?.let { file(it) }
-            storePassword = keystoreProperties["storePassword"] as String
+    // Signing: key.properties (local) or env vars (GitHub Actions). Falls back to debug keys.
+    val releaseStoreFile = (keystoreProperties["storeFile"] as String?) ?: System.getenv("SIGNING_STORE_FILE")
+    val hasReleaseKey = !releaseStoreFile.isNullOrBlank() && file(releaseStoreFile).exists()
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = file(releaseStoreFile!!)
+                storePassword = (keystoreProperties["storePassword"] as String?) ?: System.getenv("SIGNING_STORE_PASSWORD")
+                keyAlias = (keystoreProperties["keyAlias"] as String?) ?: System.getenv("SIGNING_KEY_ALIAS")
+                keyPassword = (keystoreProperties["keyPassword"] as String?) ?: System.getenv("SIGNING_KEY_PASSWORD")
+            }
         }
+    }
+    lint {
+        checkReleaseBuilds = false
     }
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now,
-            // so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (hasReleaseKey) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
     }
 }

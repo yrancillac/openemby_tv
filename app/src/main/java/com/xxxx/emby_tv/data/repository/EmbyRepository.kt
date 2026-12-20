@@ -499,6 +499,22 @@ class EmbyRepository private constructor(private val context: Context) {
         )
     }
 
+    // === Fork: item actions (long-press menu) ===
+
+    private suspend fun post(path: String): Boolean {
+        requireLoggedIn()
+        return EmbyApi.postAction(context, session.serverUrl!!, session.apiKey!!, session.deviceId, path)
+    }
+
+    suspend fun markPlayed(itemId: String) = post("/Users/${session.userId}/PlayedItems/$itemId")
+
+    suspend fun markUnplayed(itemId: String) = post("/Users/${session.userId}/PlayedItems/$itemId/Delete")
+
+    suspend fun hideFromResume(itemId: String) =
+        post("/Users/${session.userId}/Items/$itemId/HideFromResume?Hide=true")
+
+    suspend fun deleteItem(itemId: String) = post("/Items/$itemId/Delete")
+
     // === 内部方法 ===
 
     private fun requireLoggedIn() {

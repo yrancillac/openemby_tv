@@ -31,6 +31,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -108,6 +109,7 @@ import com.xxxx.emby_tv.util.ExternalPlayerHelper
 import com.xxxx.emby_tv.util.IntroSkipHelper
 import com.xxxx.emby_tv.util.ZidooHelper
 import com.xxxx.emby_tv.data.local.PreferencesManager
+import com.xxxx.emby_tv.ui.components.EmbyOsd
 import com.xxxx.emby_tv.data.remote.EmbyApi
 import com.xxxx.emby_tv.data.remote.EmbyApi.CLIENT_VERSION
 import com.xxxx.emby_tv.data.remote.HttpClient
@@ -309,6 +311,11 @@ fun PlayerScreen(
     var playMode by remember { mutableStateOf(0) } // 0: list loop, 1: single loop, 2: no loop
     var endedHandled by remember { mutableStateOf(false) }
     var showMenu by remember { mutableStateOf(false) }
+    // Fork: Emby-style on-screen controls
+    var osdVisible by remember { mutableStateOf(false) }
+    var osdInteraction by remember { mutableStateOf(0L) }
+    var menuInitialTab by remember { mutableStateOf<String?>(null) }
+    val osdPlayFocusRequester = remember { FocusRequester() }
     var showStats by remember { mutableStateOf(false) }
 
     // 继续播放/从头开始 按钮状态
@@ -354,7 +361,11 @@ fun PlayerScreen(
 
     // 倍速专用 PCM 模式：非 1.0 倍速时屏蔽编码直通（直通流无法 Sonic 变速），
     // 需用仅 PCM 的音频管线构建播放器；初值与已保存倍速一致，避免进入时立即重建
-    var speedPcmMode by remember { mutableStateOf(preferencesManager.playbackSpeed != 1.0f) }
+    // Fork: user can force in-app PCM decoding (no passthrough) from the playback settings
+    val forcePcmAudio = remember {
+        preferencesManager.audioOutputMode == PreferencesManager.AUDIO_MODE_PCM
+    }
+    var speedPcmMode by remember { mutableStateOf(preferencesManager.playbackSpeed != 1.0f || forcePcmAudio) }
 
     // 字幕位置设置 - 从 PreferencesManager 加载保存的值
     var subtitleBottomPadding by remember(preferencesManager.subtitleBottomPadding) { mutableFloatStateOf(preferencesManager.subtitleBottomPadding) }
@@ -409,7 +420,8 @@ fun PlayerScreen(
                     .build()
 
                 // 2. 动态判断隧道模式：仅在电视支持且非音频软解时开启
-                isTunnelingSafe = checkActualHardwareTunnelingSupport()
+                // Fork: tunneling only when the user enabled it in settings
+                isTunnelingSafe = preferencesManager.tunnelingEnabled && checkActualHardwareTunnelingSupport()
 
                 setParameters(
                     baseParameters.buildUpon()
@@ -843,7 +855,7 @@ fun PlayerScreen(
     // 另：渲染器重建期间 setPlaybackSpeed 可能被旧配置异步重置回 1.0，且读回值存在
     // 假阳性，故窗口期内无条件持续重发，保证最后一次落在最终配置上。
     LaunchedEffect(player, playbackSpeed, isTunnelingSafe) {
-        val wantForcePcm = playbackSpeed != 1.0f
+        val wantForcePcm = playbackSpeed != 1.0f || forcePcmAudio
         val wantTunneling = isTunnelingSafe && playbackSpeed == 1.0f
         Log.i(
             SPEED_TUNNEL_TAG,
@@ -1310,7 +1322,12 @@ fun PlayerScreen(
             var path = source?.directStreamUrl
 
             // 如果强制转码(correction=1) 或者 没有直链(path=null)，则尝试使用转码链接
-            if (playbackCorrection == 1 || path == null) {
+            // Fork: when the user asked the server to convert audio or capped the bitrate,
+            // the server answers with a transcoding URL that must be used instead of the direct one
+            val forkWantsServerStream =
+                preferencesManager.audioOutputMode == PreferencesManager.AUDIO_MODE_SERVER ||
+                    preferencesManager.maxBitrateMbps > 0
+            if (playbackCorrection == 1 || path == null || forkWantsServerStream) {
                 val transcodeUrl = source?.transcodingUrl
                 if (transcodeUrl != null) {
                     path = transcodeUrl
@@ -1873,6 +1890,50 @@ fun PlayerScreen(
     // 监听按键显示菜单
     val focusRequester = remember { FocusRequester() }
 
+    // Fork: helpers for the Emby-style controls
+    fun toggleFavorite() {
+        isFavorite = !isFavorite
+        val id = mediaInfo.id ?: return
+        val fav = isFavorite
+        scope.launch(Dispatchers.IO) {
+            try {
+                if (fav) repository.addToFavorites(id) else repository.removeFromFavorites(id)
+            } catch (e: Exception) {
+                ErrorHandler.logError("PlayerScreen", "favorite failed", e)
+            }
+        }
+    }
+
+    fun playAdjacentEpisode(offset: Int) {
+        val seriesId = mediaInfo.seriesId ?: return
+        scope.launch {
+            try {
+                val episodes = repository.getSeriesList(seriesId)
+                val currentIndex = episodes.indexOfFirst { it.id == mediaId }
+                val target = episodes.getOrNull(currentIndex + offset)
+                if (currentIndex >= 0 && target != null) onNavigateToPlayer(target)
+            } catch (e: Exception) {
+                ErrorHandler.logError("PlayerScreen", "adjacent episode failed", e)
+            }
+        }
+    }
+
+    // Auto-hide the controls after 5 s without a key press while playing
+    LaunchedEffect(osdVisible, osdInteraction, isPlaying) {
+        if (osdVisible && isPlaying) {
+            delay(5000)
+            osdVisible = false
+        }
+    }
+    // Give focus back to the player surface when the controls close
+    LaunchedEffect(osdVisible) {
+        if (!osdVisible && !showMenu) runCatching { focusRequester.requestFocus() }
+    }
+    androidx.activity.compose.BackHandler(enabled = osdVisible || isShowInfo) {
+        osdVisible = false
+        isShowInfo = false
+    }
+
     // UI 结构 - 最外层纯黑背景
     Box(
         modifier = Modifier
@@ -1892,17 +1953,40 @@ fun PlayerScreen(
                         isShowInfo = false
                     }
                 })
+                .onPreviewKeyEvent { event ->
+                    // Fork: any key while the controls are shown keeps them on screen
+                    if (osdVisible && event.type == KeyEventType.KeyDown) {
+                        osdInteraction = System.currentTimeMillis()
+                    }
+                    false
+                }
                 .onKeyEvent { event ->
                     // 如果 Resume 按钮正在显示，让按钮处理焦点，不拦截按键
                     if (showResumeButtons && playbackPositionTicks > 0) {
                         return@onKeyEvent false
+                    }
+                    // Fork: controls shown -> let the buttons handle navigation
+                    if (osdVisible) {
+                        return@onKeyEvent false
+                    }
+                    // Fork: stats panel shown -> any key closes it
+                    if (isShowInfo) {
+                        if (event.type == KeyEventType.KeyDown) isShowInfo = false
+                        return@onKeyEvent true
+                    }
+                    if (event.type == KeyEventType.KeyDown &&
+                        (event.key == Key.MediaPlayPause || event.key == Key.MediaPlay || event.key == Key.MediaPause)
+                    ) {
+                        if (isPlaying) player.pause() else player.play()
+                        osdVisible = true
+                        osdInteraction = System.currentTimeMillis()
+                        return@onKeyEvent true
                     }
 
                     if (event.key == Key.DirectionLeft) {
                         if (event.type == KeyEventType.KeyDown) {
                             if (leftKeyDownTime == 0L) {
                                 leftKeyDownTime = System.currentTimeMillis()
-                                isShowInfo = true
                             }
                         } else if (event.type == KeyEventType.KeyUp) {
                             if (leftKeyDownTime > 0) {
@@ -1918,7 +2002,6 @@ fun PlayerScreen(
                         if (event.type == KeyEventType.KeyDown) {
                             if (rightKeyDownTime == 0L) {
                                 rightKeyDownTime = System.currentTimeMillis()
-                                isShowInfo = true
                             }
                         } else if (event.type == KeyEventType.KeyUp) {
                             if (rightKeyDownTime > 0) {
@@ -1932,24 +2015,21 @@ fun PlayerScreen(
                     }
 
                     if (event.type == KeyEventType.KeyDown) {
-                        if (event.key == Key.DirectionDown || event.key == Key.Menu) {
+                        if (event.key == Key.Menu) {
+                            menuInitialTab = null
                             showMenu = true
                             return@onKeyEvent true
                         }
-                        if (event.key == Key.DirectionCenter || event.key == Key.Enter || event.key == Key.NumPadEnter) {
+                        // Fork: OK / up / down show the Emby-style controls
+                        if (event.key == Key.DirectionCenter || event.key == Key.Enter ||
+                            event.key == Key.NumPadEnter || event.key == Key.DirectionDown ||
+                            event.key == Key.DirectionUp
+                        ) {
                             if (showMenu) return@onKeyEvent false
-                            if (isPlaying) {
-                                player.pause()
-                                isShowInfo = true
-                            } else {
-                                player.play()
-                                isShowInfo = false
-                            }
+                            osdVisible = true
+                            osdInteraction = System.currentTimeMillis()
                             return@onKeyEvent true
                         }
-                        // Show info on any key
-                        isShowInfo = true
-                        // Hide info after delay?
                     }
                     false
                 }
@@ -2026,8 +2106,8 @@ fun PlayerScreen(
             )
 
 
-            // 2. Full Info Overlay Layer (only when isShowInfo)
-            if (isShowInfo && !isPlaying) {
+            // 2. Full Info Overlay Layer (Fork: opened from the "Stats" button)
+            if (isShowInfo && !osdVisible) {
                 PlayerOverlay(
                     // 显示实际生效的隧道状态（而非设备能力标志）：
                     // 倍速 != 1.0x 时会动态关闭隧道，统计面板需反映真实状态
@@ -2053,7 +2133,7 @@ fun PlayerScreen(
             }
 
             // 3. Simple Pause/Loading Overlay (no info)
-            if ((!isPlaying || isBuffering) && !isShowInfo) {
+            if ((!isPlaying || isBuffering) && !isShowInfo && !osdVisible) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
@@ -2149,10 +2229,53 @@ fun PlayerScreen(
                 )
             }
 
+            // Fork: Emby-style controls
+            if (osdVisible && !showMenu) {
+                val parentIdx = mediaInfo.parentIndexNumber
+                val idx = mediaInfo.indexNumber
+                val isSeriesItem = mediaInfo.type == "Episode" || mediaInfo.seriesId != null
+                EmbyOsd(
+                    title = mediaInfo.seriesName ?: mediaInfo.name ?: "",
+                    subtitle = if (parentIdx != null && idx != null) {
+                        "S${parentIdx}:E${idx} ${mediaInfo.name ?: ""}"
+                    } else mediaInfo.productionYear?.toString(),
+                    position = position,
+                    duration = duration,
+                    buffered = buffered,
+                    isPlaying = isPlaying,
+                    isSeries = isSeriesItem,
+                    isFavorite = isFavorite,
+                    playbackSpeed = playbackSpeed,
+                    playFocusRequester = osdPlayFocusRequester,
+                    onPlayPause = { if (isPlaying) player.pause() else player.play() },
+                    onSeekBy = { delta ->
+                        val target = (player.currentPosition + delta).coerceIn(0L, maxOf(0L, player.duration))
+                        player.seekTo(target)
+                    },
+                    onPrevious = { playAdjacentEpisode(-1) },
+                    onNext = { playAdjacentEpisode(1) },
+                    onOpenPanel = { tab ->
+                        osdVisible = false
+                        menuInitialTab = tab
+                        showMenu = true
+                    },
+                    onToggleFavorite = { toggleFavorite() },
+                    onShowStats = {
+                        osdVisible = false
+                        isShowInfo = true
+                    }
+                )
+            }
+
             // 5. Menu Dialog
             if (showMenu) {
                 PlayerMenu(
-                    onDismiss = { showMenu = false },
+                    onDismiss = {
+                        showMenu = false
+                        menuInitialTab = null
+                        runCatching { focusRequester.requestFocus() }
+                    },
+                    initialTab = menuInitialTab,
                     media = media,
                     mediaInfo = mediaInfo,
                     subtitleTracks = subtitleTracks,
@@ -2296,22 +2419,7 @@ fun PlayerScreen(
                         launchExternalPlayer(pkg)
                     },
                     isFavorite = isFavorite,
-                    onToggleFavorite = {
-                        isFavorite = !isFavorite
-                        if (mediaInfo.id != null) {
-                            scope.launch(Dispatchers.IO) {
-                                try {
-                                    if (isFavorite) {
-                                        repository.addToFavorites(mediaInfo.id!!)
-                                    } else {
-                                        repository.removeFromFavorites(mediaInfo.id!!)
-                                    }
-                                } catch (e: Exception) {
-                                    ErrorHandler.logError("PlayerScreen", "操作失败", e)
-                                }
-                            }
-                        }
-                    },
+                    onToggleFavorite = { toggleFavorite() },
                     serverUrl = serverUrl,
                     repository = repository,
                     position = position,

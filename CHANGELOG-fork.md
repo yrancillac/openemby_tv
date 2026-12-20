@@ -1,0 +1,21 @@
+OpenEmby YaYa 2.0.30-yaya.4
+
+- Long press fixed for real: the card now handles the OK key itself, so releasing it after a long press only opens the menu and never starts playback.
+- The Menu key on a media card also opens the item menu, like the official app.
+
+2.0.30-yaya.3
+
+- Long-press menu: releasing the OK key no longer starts the media; the menu stays open.
+- Long-press menu: Delete is always offered (the server refuses it if the user lacks the "Allow media deletion" permission).
+- Sharp app icon on TVs: adaptive vector icon and high-resolution icon and banner.
+- README rewritten in English with the list of changes compared to the original app.
+
+2.0.30-yaya.2
+
+- New playback controls like the official Emby app: OK / up / down shows a seek bar and round buttons (previous, -10 s, play/pause, +30 s, next, episodes, audio, subtitles, favorite, playback info, settings). The Menu key still opens the full menu.
+- Long press on a media card (home, libraries, search, episodes): play / resume / play from beginning, open, go to series, mark played/unplayed, favorite, remove from Continue Watching, delete (if allowed, with confirmation).
+- Automatic updates from this fork's GitHub releases.
+
+2.0.30-yaya.1
+- Settings > Playback: audio output mode, tunneled playback (off by default), max streaming quality.
+- New icon and TV banner; installs next to the original app.

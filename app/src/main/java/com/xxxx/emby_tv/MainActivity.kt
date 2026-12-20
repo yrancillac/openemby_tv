@@ -255,6 +255,9 @@ fun EmbyTvApp() {
                             mainViewModel = mainViewModel,
                             onNavigateToSeries = { seriesId ->
                                 navController.navigate("series/$seriesId")
+                            },
+                            onNavigateToPlayer = { id, pos ->
+                                navController.navigate("player/$id?position=$pos")
                             }
                         )
                     }
@@ -286,6 +289,9 @@ fun EmbyTvApp() {
                             libraryViewModel = libraryViewModel,
                             onNavigateToSeries = { seriesId ->
                                 navController.navigate("series/$seriesId")
+                            },
+                            onNavigateToPlayer = { id, pos ->
+                                navController.navigate("player/$id?position=$pos")
                             }
                         )
                     }
