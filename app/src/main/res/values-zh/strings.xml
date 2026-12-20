@@ -443,4 +443,10 @@
     <string name="offline_open_downloads">打开下载</string>
     <string name="offline_in_downloads">已在下载 (%1$d%%)</string>
     <string name="offline_watch_offline">播放已下载的副本</string>
+    <string name="offline_download_series">下载整部剧集</string>
+    <string name="offline_download_season">下载本季</string>
+    <string name="player_quality">画质</string>
+    <string name="player_quality_original">原始（直接播放）</string>
+    <string name="player_quality_hint">播放卡顿时可降低画质：服务器将视频转码到所选码率。仅对当前内容有效。</string>
+    <string name="offline_folder">离线</string>
 </resources>

@@ -211,7 +211,7 @@ fun PlayerMenu(
                                 "Subtitles" -> stringResource(R.string.subtitles)
                                 "Audio" -> stringResource(R.string.audio_label)
                                 "Mode" -> stringResource(R.string.play_mode)
-                                "Correction" -> stringResource(R.string.playback_correction)
+                                "Correction" -> stringResource(R.string.player_quality)
                                 "IntroSkip" -> stringResource(R.string.skip_intro)
                                 "Buffer" -> stringResource(R.string.buffer_settings)
                                 else -> title
@@ -2937,11 +2937,24 @@ fun SpeedTab(currentSpeed: Float, onChange: (Float) -> Unit) {
 
 @Composable
 fun PlaybackCorrectionTab(current: Int, onChange: (Int) -> Unit) {
+    // Fork: quality / transcoding for the item being watched
     val options = listOf(
-        0 to stringResource(R.string.off_default),
-        1 to stringResource(R.string.playback_correction_server)
+        -1 to stringResource(R.string.player_quality_original),
+        0 to stringResource(R.string.playback_correction_server),
+        20 to "20 Mbps",
+        10 to "10 Mbps",
+        6 to "6 Mbps",
+        3 to "3 Mbps",
     )
     LazyColumn(contentPadding = PaddingValues(horizontal = 150.dp)) {
+        item {
+            Text(
+                stringResource(R.string.player_quality_hint),
+                style = TvMaterialTheme.typography.bodySmall,
+                color = TvMaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
+        }
         items(options) { (value, label) ->
             val isSelected = current == value
             Surface(

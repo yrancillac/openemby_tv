@@ -483,7 +483,7 @@ fun SearchScreen(
                     val numStart = if (maxAspectRatio > 1) 4 else 5
 
                     LazyVerticalGrid(
-                        columns = GridCells.Fixed(numStart),
+                        columns = GridCells.Fixed(com.xxxx.emby_tv.ui.adaptiveColumns(numStart)),
                         state = gridState,
                         contentPadding = PaddingValues(top = 10.dp, bottom = 32.dp),
                         verticalArrangement = Arrangement.spacedBy(20.dp),

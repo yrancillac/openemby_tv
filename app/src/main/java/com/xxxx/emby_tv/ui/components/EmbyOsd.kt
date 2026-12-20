@@ -208,7 +208,7 @@ fun EmbyOsd(
                     onClick = onToggleFavorite
                 )
                 OsdButton(Icons.Default.Info, stringResource(R.string.osd_stats), onClick = onShowStats)
-                OsdButton(Icons.Default.Settings, stringResource(R.string.osd_settings)) { onOpenPanel("Speed") }
+                OsdButton(Icons.Default.Settings, stringResource(R.string.osd_settings)) { onOpenPanel("Correction") }
             }
         }
     }

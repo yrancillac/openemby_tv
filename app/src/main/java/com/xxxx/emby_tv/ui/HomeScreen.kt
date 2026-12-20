@@ -57,19 +57,47 @@ fun HomeScreen(
     val isLoading = homeViewModel.isLoading
     val errorMessage = homeViewModel.errorMessage
 
+    // Fork: downloaded items on the home screen ("Offline" folder + Continue watching)
+    LaunchedEffect(Unit) { com.xxxx.emby_tv.data.download.OfflineDownloads.ensureLoaded(context) }
+    val offlineAll by com.xxxx.emby_tv.data.download.OfflineDownloads.items.collectAsState()
+    val offlineDone = remember(offlineAll) {
+        com.xxxx.emby_tv.data.download.OfflineDownloads.visibleItems(context, offlineAll)
+            .filter { it.status == com.xxxx.emby_tv.data.download.OfflineItem.STATUS_DONE }
+    }
+    val offlineResume = remember(offlineDone) {
+        offlineDone.filter { it.positionMs > 0 && !it.played }.sortedByDescending { it.lastPlayedAt }
+    }
+    val offlineTileName = stringResource(R.string.offline_folder)
+    val offlineTile = remember(offlineDone, offlineTileName) {
+        if (offlineDone.isEmpty()) null
+        else BaseItemDto(id = OFFLINE_TILE_ID, name = offlineTileName, type = "CollectionFolder")
+    }
+    val offlineTilePoster = offlineDone.firstNotNullOfOrNull { o ->
+        o.posterPath?.let { java.io.File(it) }?.takeIf { it.exists() }
+    }
+    val offlineResumeIds = remember(offlineResume) { offlineResume.map { it.id }.toSet() }
+    val mergedResume = remember(resumeItems, offlineResume) {
+        val server = resumeItems ?: emptyList()
+        val serverIds = server.mapNotNull { it.id }.toSet()
+        val extras = offlineResume.filter { it.id !in serverIds }
+            .map { com.xxxx.emby_tv.data.download.OfflineDownloads.toBaseItem(it) }
+        extras + server
+    }
+    fun offlineImage(item: BaseItemDto): Any? {
+        if (item.id == OFFLINE_TILE_ID) return offlineTilePoster
+        if (item.id in offlineResumeIds && resumeItems?.any { it.id == item.id } != true) {
+            return com.xxxx.emby_tv.data.download.OfflineDownloads.get(item.id ?: "")?.posterPath
+                ?.let { java.io.File(it) }?.takeIf { it.exists() }
+        }
+        return null
+    }
+
     // Fork: offline mode. When the server can't be reached, offer the downloads.
     var serverUnreachable by remember { mutableStateOf(false) }
     LaunchedEffect(errorMessage) {
         if (errorMessage != null) {
             if (libraryLatestItems.isNullOrEmpty()) {
                 serverUnreachable = true
-                com.xxxx.emby_tv.data.download.OfflineDownloads.ensureLoaded(context)
-                val hasDownloads = com.xxxx.emby_tv.data.download.OfflineDownloads.items.value.any {
-                    it.status == com.xxxx.emby_tv.data.download.OfflineItem.STATUS_DONE
-                }
-                if (hasDownloads && navController.currentDestination?.route == "home") {
-                    navController.navigate("downloads")
-                }
             } else {
                 android.widget.Toast.makeText(context, errorMessage, android.widget.Toast.LENGTH_LONG).show()
             }
@@ -199,7 +227,7 @@ fun HomeScreen(
 //        if(isLoading){
 //            Loading()
 //        }
-        if (libraryLatestItems != null) {
+        if (libraryLatestItems != null || offlineDone.isNotEmpty()) {
             LazyColumn(
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(bottom = 40.dp)
@@ -208,10 +236,15 @@ fun HomeScreen(
                 item {
                     MediaSection(
                         title = stringResource(R.string.my_libraries),
-                        items = libraryLatestItems,
+                        items = (libraryLatestItems ?: emptyList()) + listOfNotNull(offlineTile),
                         isMyLibrary = true,
                         serverUrl = serverUrl,
+                        imageFor = { offlineImage(it) },
                         onItemSelected = { item ->
+                            if (item.id == OFFLINE_TILE_ID) {
+                                navController.navigate("downloads")
+                                return@MediaSection
+                            }
                             val firstItem = item.latestItems?.firstOrNull()
                             val type = firstItem?.type ?: ""
                             val id = item.id ?: ""
@@ -223,15 +256,26 @@ fun HomeScreen(
                 }
 
                 // 继续观看
-                if (resumeItems != null && resumeItems.isNotEmpty()) {
+                if (mergedResume.isNotEmpty()) {
                     item {
                         MediaSection(
                             title = stringResource(R.string.continue_watching),
-                            items = resumeItems,
+                            items = mergedResume,
                             isShowImg17 = true,
                             isContinueWatching = true,
                             serverUrl = serverUrl,
-                            onItemSelected = { item -> goPlay(item) },
+                            imageFor = { offlineImage(it) },
+                            onItemSelected = { item ->
+                                val id = item.id ?: ""
+                                if (serverUnreachable && com.xxxx.emby_tv.data.download.OfflineDownloads.get(id)?.status ==
+                                    com.xxxx.emby_tv.data.download.OfflineItem.STATUS_DONE ||
+                                    (id in offlineResumeIds && resumeItems?.any { it.id == id } != true)
+                                ) {
+                                    navController.navigate("offline_player/$id")
+                                } else {
+                                    goPlay(item)
+                                }
+                            },
                             onMenuPressed = { showMenu = true },
                             onItemLongPressed = { actionItem = it }
                         )
@@ -300,6 +344,7 @@ private fun MediaSection(
     onItemSelected: (BaseItemDto) -> Unit,
     onMenuPressed: () -> Unit,
     onItemLongPressed: ((BaseItemDto) -> Unit)? = null,
+    imageFor: (BaseItemDto) -> Any? = { null },
 ) {
     val maxLength = when {
         isMyLibrary -> 194.dp
@@ -365,6 +410,7 @@ private fun MediaSection(
                         onItemClick = { onItemSelected(item) },
                         onMenuClick = { onMenuPressed() },
                         onLongClick = onItemLongPressed?.let { cb -> { cb(item) } },
+                        imageOverride = imageFor(item),
                     )
                 }
             }
@@ -373,3 +419,5 @@ private fun MediaSection(
 
     Spacer(modifier = Modifier.height(32.dp))
 }
+
+private const val OFFLINE_TILE_ID = "__offline__"

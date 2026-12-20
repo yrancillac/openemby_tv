@@ -70,6 +70,7 @@ fun BuildItem(
     onItemClick: () -> Unit,
     onMenuClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
+    imageOverride: Any? = null,
 ) {
     val primaryColor = MaterialTheme.colorScheme.secondary
     val isSeries = item.isSeries
@@ -80,7 +81,7 @@ fun BuildItem(
     val primaryTag = imageTags?.get("Primary")
 
     // Construct Image URL using Utils.getImageUrl
-    val imageUrl = Utils.getImageUrl(serverUrl, item, isShowImg17)
+    val imageUrl: Any = imageOverride ?: Utils.getImageUrl(serverUrl, item, isShowImg17)
 
     // Fork: OK-key long press handled here instead of Surface(onLongClick): on some TVs the
     // Surface still fired onClick when the key was released, which started playback.

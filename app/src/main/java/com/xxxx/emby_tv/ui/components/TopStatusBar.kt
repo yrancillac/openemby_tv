@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -68,7 +69,10 @@ fun TopStatusBar(
             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f, fill = false)
+            ) {
                 if (onMenuClick != null) {
                     Surface(
                         onClick = onMenuClick,
@@ -103,7 +107,9 @@ fun TopStatusBar(
                     text = "OpenEmby YaYa " + com.xxxx.emby_tv.ui.viewmodel.displayVersion(currentVersion),
                     color = Color.White,
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
 
                 if (needUpdate) {
@@ -111,7 +117,9 @@ fun TopStatusBar(
                         text = " ( ${stringResource(R.string.new_version_available, com.xxxx.emby_tv.ui.viewmodel.displayVersion(newVersion))} )",
                         color = MaterialTheme.colorScheme.secondary,
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                 }
 
@@ -136,7 +144,10 @@ fun TopStatusBar(
             }
 
             // 搜索按钮（右侧）
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(start = 8.dp)
+            ) {
                 if (showSearchButton && onSearchClick != null) {
                     Surface(
                         onClick = onSearchClick,
@@ -196,7 +207,10 @@ fun TopStatusBar(
                             Text(
                                 text = userInfo,
                                 fontSize = 12.sp,
-                                fontWeight = FontWeight.Medium
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                modifier = Modifier.widthIn(max = 180.dp)
                             )
                         }
                     }

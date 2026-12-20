@@ -274,6 +274,7 @@ fun PlayerScreen(
     onRePlayer: (BaseItemDto, Long) -> Unit = { _, _ -> },
     onExit: () -> Unit = {},  // 添加退出回调
 ) {
+    com.xxxx.emby_tv.ui.ImmersivePlayback()
     val context = LocalContext.current
     val view = LocalView.current
 
@@ -309,7 +310,11 @@ fun PlayerScreen(
     var duration by remember { mutableStateOf(0L) }
     var buffered by remember { mutableStateOf(0L) }
 
-    var playbackCorrection by remember { mutableStateOf(0) } // 0: off, 1: server transcode
+    // Fork: quality chosen in the player menu (-1 original, 0 server same quality, >0 Mbps), this item only
+    var qualitySelection by remember(mediaId) {
+        mutableStateOf(com.xxxx.emby_tv.data.local.PlaybackQualityOverride.valueFor(mediaId))
+    }
+    var playbackCorrection by remember { mutableStateOf(if (qualitySelection >= 0) 1 else 0) } // 0: off, 1: server transcode
     var playMode by remember { mutableStateOf(0) } // 0: list loop, 1: single loop, 2: no loop
     var endedHandled by remember { mutableStateOf(false) }
     var showMenu by remember { mutableStateOf(false) }
@@ -1350,7 +1355,8 @@ fun PlayerScreen(
             // the server answers with a transcoding URL that must be used instead of the direct one
             val forkWantsServerStream =
                 preferencesManager.audioOutputMode == PreferencesManager.AUDIO_MODE_SERVER ||
-                    preferencesManager.maxBitrateMbps > 0
+                    preferencesManager.maxBitrateMbps > 0 ||
+                    com.xxxx.emby_tv.data.local.PlaybackQualityOverride.mbpsFor(mediaId) != null
             if (playbackCorrection == 1 || path == null || forkWantsServerStream) {
                 val transcodeUrl = source?.transcodingUrl
                 if (transcodeUrl != null) {
@@ -2361,10 +2367,17 @@ fun PlayerScreen(
                     onLocalSubtitleDownloaded = { saved, displayName ->
                         applyLocalSubtitle(saved, displayName)
                     },
-                    playbackCorrection = playbackCorrection,
-                    onPlaybackCorrectionChange = {
-                        // 只对当前播放视频生效，不持久化保存
-                        playbackCorrection = it
+                    playbackCorrection = qualitySelection,
+                    onPlaybackCorrectionChange = { v ->
+                        // Fork: quality for this item only (not saved); reloads the stream at the same position
+                        if (v != qualitySelection) {
+                            qualitySelection = v
+                            com.xxxx.emby_tv.data.local.PlaybackQualityOverride.mediaId = mediaId
+                            com.xxxx.emby_tv.data.local.PlaybackQualityOverride.value = v
+                            playbackCorrection = if (v >= 0) 1 else 0
+                            playbackTrigger++
+                            showMenu = false
+                        }
                     },
                     playMode = playMode,
                     onPlayModeChange = {

@@ -444,7 +444,8 @@ object EmbyApi {
         mediaSourceId: String? = null
     ): MediaDto = withContext(Dispatchers.IO) {
         try {
-            val maxMbps = com.xxxx.emby_tv.data.local.PreferencesManager(context).maxBitrateMbps
+            val maxMbps = com.xxxx.emby_tv.data.local.PlaybackQualityOverride.mbpsFor(mediaId)
+                ?: com.xxxx.emby_tv.data.local.PreferencesManager(context).maxBitrateMbps
             val maxBitrate = if (maxMbps > 0) maxMbps * 1_000_000 else 200_000_000
             val body = buildPlaybackInfoBody(context, disableHevc, maxBitrate)
 

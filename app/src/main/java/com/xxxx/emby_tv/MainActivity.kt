@@ -51,8 +51,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // 强制设置为横屏模式
-        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        // Fork: TVs and projectors stay in landscape; phones and tablets may rotate
+        requestedOrientation = if (com.xxxx.emby_tv.ui.DeviceProfile.isTv(this)) {
+            ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+        }
 
         enableEdgeToEdge()
         setContent {
@@ -117,6 +121,7 @@ fun EmbyTvApp() {
             color = MaterialTheme.colorScheme.background
         ) {
             BuildGradientBackground(context = context, themeColor = currentThemeColor) {
+                com.xxxx.emby_tv.ui.MobileAdaptation {
                 androidx.compose.runtime.CompositionLocalProvider(
                     com.xxxx.emby_tv.ui.LocalAppNavController provides navController
                 ) {
@@ -393,6 +398,7 @@ fun EmbyTvApp() {
                             }
                         )
                     }
+                }
                 }
                 }
             }

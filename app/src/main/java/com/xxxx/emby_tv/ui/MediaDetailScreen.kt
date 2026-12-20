@@ -6,6 +6,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.*
+import kotlinx.coroutines.launch
 import com.xxxx.emby_tv.ui.touch.Button
 import com.xxxx.emby_tv.ui.touch.Surface
 import androidx.compose.foundation.lazy.LazyRow
@@ -78,6 +79,25 @@ fun MediaDetailScreen(
     var episodes by remember { mutableStateOf<List<BaseItemDto>?>(null) }
     var resume by remember { mutableStateOf<BaseItemDto?>(null) }
     var isLoadingSeriesData by remember { mutableStateOf(false) }
+
+    // Fork: offline downloads of a whole series or one season
+    val offlineCtx = androidx.compose.ui.platform.LocalContext.current
+    val offlineScope = androidx.compose.runtime.rememberCoroutineScope()
+    val offlineAddedFmt = stringResource(R.string.offline_added).replace("%1\$d", "%d")
+    val offlineAlready = stringResource(R.string.offline_already)
+    val offlineFailed = stringResource(R.string.item_action_failed)
+    fun downloadOffline(target: BaseItemDto) {
+        offlineScope.launch {
+            val n = runCatching { com.xxxx.emby_tv.data.download.OfflineDownloads.enqueue(offlineCtx, target) }
+                .getOrDefault(-1)
+            val msg = when {
+                n > 0 -> offlineAddedFmt.format(n)
+                n == 0 -> offlineAlready
+                else -> offlineFailed
+            }
+            android.widget.Toast.makeText(offlineCtx, msg, android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
 
     LaunchedEffect(seriesId) {
         detailViewModel.loadMediaInfo(seriesId)
@@ -274,6 +294,21 @@ fun MediaDetailScreen(
                                 )
                             )
                         }
+                        if (mediaInfo.isSeries) {
+                            Button(
+                                onClick = { downloadOffline(mediaInfo) },
+                                modifier = Modifier.padding(top = 4.dp),
+                                colors = ButtonDefaults.colors(
+                                    focusedContainerColor = MaterialTheme.colorScheme.secondary,
+                                    focusedContentColor = MaterialTheme.colorScheme.onSecondary
+                                )
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.offline_download_series),
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                            }
+                        }
                         if (resume != null) Box(
                             modifier = Modifier
                                 .width(150.dp)
@@ -335,14 +370,35 @@ fun MediaDetailScreen(
                             val seasonName = season.name ?: ""
                             val seasonEpisodes = episodes?.filter { it.seasonName == seasonName } ?: emptyList()
 
-                            // Season 标题 (普通 Text)
-                            Text(
-                                text = seasonName,
-                                style = MaterialTheme.typography.titleLarge.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White
+                            // Season 标题 + Fork: download this season
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                Text(
+                                    text = seasonName,
+                                    style = MaterialTheme.typography.titleLarge.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White
+                                    )
                                 )
-                            )
+                                if (seasonEpisodes.isNotEmpty()) {
+                                    Button(
+                                        onClick = { downloadOffline(season) },
+                                        colors = ButtonDefaults.colors(
+                                            containerColor = Color.White.copy(alpha = 0.1f),
+                                            contentColor = Color.White,
+                                            focusedContainerColor = MaterialTheme.colorScheme.secondary,
+                                            focusedContentColor = MaterialTheme.colorScheme.onSecondary
+                                        )
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.offline_download_season),
+                                            style = MaterialTheme.typography.labelMedium
+                                        )
+                                    }
+                                }
+                            }
 
                             // 该季的剧集 LazyRow
                             if (seasonEpisodes.isNotEmpty()) {

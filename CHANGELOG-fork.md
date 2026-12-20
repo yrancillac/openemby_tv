@@ -1,3 +1,12 @@
+OpenEmby YaYa 2.0.30-yaya.10
+
+- Phones and tablets: the screen can rotate (portrait or landscape) and the TV layout is scaled to fit; TVs and projectors stay in landscape exactly as before. Content no longer goes under the status bar, the player is full screen, and grids use fewer columns in portrait.
+- Top bar: long texts are shortened instead of overlapping.
+- Series page: "Download series" and a "Download season" button for each season.
+- Downloaded items you started watching appear in Continue watching (also without network).
+- New "Offline" folder in My libraries when something is downloaded.
+- Player menu: new Quality tab (Settings button of the controls) to change the quality while watching: original, server conversion, 20 / 10 / 6 / 3 Mbps. Applies to the current item only and restarts at the same position.
+
 OpenEmby YaYa 2.0.30-yaya.9
 
 - Offline downloads, like the official Emby app: long-press a film or an episode and choose Download (or "Download all episodes" on a series or season). The original file is saved on the device with its poster and external subtitles; downloads continue in the background, resume after a network cut and can be paused.

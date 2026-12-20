@@ -45,6 +45,7 @@ import java.io.File
 @OptIn(UnstableApi::class)
 @Composable
 fun OfflinePlayerScreen(itemId: String, onExit: () -> Unit) {
+    ImmersivePlayback()
     val context = LocalContext.current
     LaunchedEffect(Unit) { OfflineDownloads.ensureLoaded(context) }
     val entry = remember(itemId) { OfflineDownloads.ensureLoaded(context); OfflineDownloads.get(itemId) }

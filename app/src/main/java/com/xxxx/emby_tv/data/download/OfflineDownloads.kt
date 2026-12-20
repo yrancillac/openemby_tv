@@ -48,6 +48,7 @@ data class OfflineItem(
     val played: Boolean = false,
     val needsSync: Boolean = false,
     val addedAt: Long = System.currentTimeMillis(),
+    val lastPlayedAt: Long = 0,
 ) {
     val progressPercent: Int
         get() = if (totalBytes > 0) (downloadedBytes * 100 / totalBytes).toInt().coerceIn(0, 100) else 0
@@ -144,6 +145,24 @@ object OfflineDownloads {
 
     fun get(id: String): OfflineItem? = _items.value.firstOrNull { it.id == id }
 
+    /** A list card for an offline item (home screen rows). */
+    fun toBaseItem(item: OfflineItem): BaseItemDto = BaseItemDto(
+        id = item.id,
+        name = item.name,
+        type = item.type,
+        seriesId = item.seriesId,
+        seriesName = item.seriesName,
+        indexNumber = item.episodeNumber,
+        parentIndexNumber = item.seasonNumber,
+        productionYear = item.year,
+        overview = item.overview,
+        runTimeTicks = item.runTimeTicks,
+        userData = com.xxxx.emby_tv.data.model.UserDataDto(
+            playbackPositionTicks = item.positionMs * 10_000,
+            played = item.played
+        )
+    )
+
     fun accountKey(context: Context): String {
         val s = SessionManager.getInstance(context)
         return "${s.serverUrl}|${s.userId}"
@@ -239,7 +258,8 @@ object OfflineDownloads {
             it.copy(
                 positionMs = if (played) 0 else positionMs,
                 played = played || it.played,
-                needsSync = true
+                needsSync = true,
+                lastPlayedAt = System.currentTimeMillis()
             )
         }
     }

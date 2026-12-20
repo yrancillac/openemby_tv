@@ -443,4 +443,10 @@
     <string name="offline_open_downloads">Open downloads</string>
     <string name="offline_in_downloads">In Downloads (%1$d%%)</string>
     <string name="offline_watch_offline">Play downloaded copy</string>
+    <string name="offline_download_series">Download series</string>
+    <string name="offline_download_season">Download season</string>
+    <string name="player_quality">Quality</string>
+    <string name="player_quality_original">Original (direct play)</string>
+    <string name="player_quality_hint">Lower the quality if playback stutters: the server converts the video to the chosen bitrate. Applies to this item only.</string>
+    <string name="offline_folder">Offline</string>
 </resources>

@@ -275,7 +275,7 @@ fun LibraryScreen(
             val num = if (maxAspectRatio > 1.0f) 4 else 6
 
             LazyVerticalGrid(
-                columns = GridCells.Fixed(num),
+                columns = GridCells.Fixed(com.xxxx.emby_tv.ui.adaptiveColumns(num)),
                 state = gridState,
                 contentPadding = PaddingValues(24.dp),
                 verticalArrangement = Arrangement.spacedBy(22.dp),
