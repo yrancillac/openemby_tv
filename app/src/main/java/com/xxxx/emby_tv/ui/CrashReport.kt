@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -70,8 +71,19 @@ fun CrashReportDialog() {
                     Text(crash, color = Color(0xFFFF8A80), fontSize = 11.sp, fontFamily = FontFamily.Monospace)
                 }
                 Spacer(modifier = Modifier.height(12.dp))
-                Button(onClick = { close() }, modifier = Modifier.align(Alignment.End).focusRequester(focus)) {
-                    Text(stringResource(R.string.crash_close))
+                androidx.compose.foundation.layout.Row(modifier = Modifier.align(Alignment.End)) {
+                    val copied = stringResource(R.string.crash_copied)
+                    Button(onClick = {
+                        val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                        cm.setPrimaryClip(android.content.ClipData.newPlainText("OpenEmby YaYa crash", crash))
+                        android.widget.Toast.makeText(context, copied, android.widget.Toast.LENGTH_SHORT).show()
+                    }) {
+                        Text(stringResource(R.string.crash_copy))
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Button(onClick = { close() }, modifier = Modifier.focusRequester(focus)) {
+                        Text(stringResource(R.string.crash_close))
+                    }
                 }
             }
         }

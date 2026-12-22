@@ -11,6 +11,7 @@ import com.xxxx.emby_tv.ui.touch.Button
 import com.xxxx.emby_tv.ui.touch.Surface
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import com.xxxx.emby_tv.data.model.BaseItemDto
 import com.xxxx.emby_tv.data.model.PersonInfo
 import androidx.compose.ui.res.stringResource
@@ -417,7 +418,7 @@ fun MediaDetailScreen(
                                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                                     contentPadding = PaddingValues(horizontal = 32.dp)
                                 ) {
-                                    items(seasonEpisodes, key = { it.id ?: it.hashCode() }) { episode ->
+                                    itemsIndexed(seasonEpisodes, key = { i, e -> "$i:${e.id}" }) { _, episode ->
                                         BuildItem(
                                             item = episode,
                                             imgWidth = imgWidth,
@@ -464,7 +465,7 @@ fun MediaDetailScreen(
                             contentPadding = PaddingValues(24.dp),
                             horizontalArrangement = Arrangement.spacedBy(22.dp),
                         ) {
-                            items(people, key = { it.id ?: it.hashCode() }) { person ->
+                            itemsIndexed(people, key = { i, p -> "$i:${p.id}" }) { _, person ->
                                 PersonCard(
                                     person = person,
                                     imgWidth = castImgWidth,

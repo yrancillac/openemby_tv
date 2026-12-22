@@ -284,7 +284,7 @@ fun LibraryScreen(
                 horizontalArrangement = Arrangement.spacedBy(22.dp),
                 modifier = Modifier.fillMaxSize()
             ) {
-                items(items.size, key = { items[it].id ?: it.hashCode() }) { index ->
+                items(items.size, key = { "$it:${items[it].id}" }) { index ->
                     val item = items[index]
                     val id = item.id ?: ""
                     if (id.isNotEmpty()) {

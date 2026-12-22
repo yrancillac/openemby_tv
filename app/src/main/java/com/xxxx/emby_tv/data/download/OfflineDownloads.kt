@@ -254,6 +254,11 @@ object OfflineDownloads {
     }
 
     /** Called by the offline player. */
+    /** Fork: "Play from start" for an offline copy. */
+    fun restart(context: Context, id: String) {
+        update(context, id) { it.copy(positionMs = 0, needsSync = true) }
+    }
+
     fun savePosition(context: Context, id: String, positionMs: Long, durationMs: Long) {
         val played = durationMs > 0 && positionMs >= durationMs * 0.9
         update(context, id) {

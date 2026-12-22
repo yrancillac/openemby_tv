@@ -1,38 +1,51 @@
 package com.xxxx.emby_tv.ui
 
 import android.text.format.Formatter
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Replay
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,103 +61,364 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavController
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Icon
+import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import com.xxxx.emby_tv.R
 import com.xxxx.emby_tv.data.download.OfflineDownloads
 import com.xxxx.emby_tv.data.download.OfflineItem
 import com.xxxx.emby_tv.ui.touch.Surface
+import com.xxxx.emby_tv.ui.touch.blockTaps
+import com.xxxx.emby_tv.ui.touch.dismissOnOutsideTap
 import java.io.File
 
 /** Fork: lets any screen (e.g. the long-press menu) open the downloads or the offline player. */
 val LocalAppNavController = staticCompositionLocalOf<NavController?> { null }
 
-/** Fork: list of offline downloads, usable without network. */
+private val Accent = Color(0xFF22D3EE)
+
+private fun OfflineItem.isSeriesEpisode() = type == "Episode" && seriesId != null
+private fun OfflineItem.watchedFraction(): Float {
+    val dur = (runTimeTicks ?: 0L) / 10_000
+    return if (dur > 0 && positionMs > 0) (positionMs.toFloat() / dur).coerceIn(0f, 1f) else 0f
+}
+private fun formatMs(ms: Long): String {
+    val s = ms / 1000
+    val h = s / 3600; val m = (s % 3600) / 60; val sec = s % 60
+    return if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
+}
+
+/** Fork: offline library, laid out like the online library (posters, series → seasons → episodes). */
 @Composable
 fun DownloadsScreen(onPlay: (String) -> Unit) {
     val context = LocalContext.current
     LaunchedEffect(Unit) { OfflineDownloads.ensureLoaded(context) }
     val all by OfflineDownloads.items.collectAsState()
-    val items = remember(all) {
-        OfflineDownloads.visibleItems(context, all).sortedWith(
-            compareBy<OfflineItem>({ it.seriesName ?: it.name }, { it.seasonNumber ?: 0 }, { it.episodeNumber ?: 0 })
-        )
-    }
-    val firstFocus = remember { FocusRequester() }
-    LaunchedEffect(items.isNotEmpty()) { runCatching { firstFocus.requestFocus() } }
+    val items = remember(all) { OfflineDownloads.visibleItems(context, all) }
 
-    val hPad = if (LocalIsTv.current) 48.dp else 20.dp
-    Column(modifier = Modifier.fillMaxSize().padding(horizontal = hPad, vertical = 24.dp)) {
-        Text(
-            text = stringResource(R.string.offline_downloads),
-            fontSize = 30.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color.White
-        )
-        Text(
-            text = stringResource(
-                R.string.offline_free_space,
-                Formatter.formatFileSize(context, OfflineDownloads.freeBytes(context))
-            ),
-            fontSize = 14.sp,
-            color = Color.White.copy(alpha = 0.6f)
-        )
-        Spacer(modifier = Modifier.height(20.dp))
-        if (items.isEmpty()) {
-            Text(
-                text = stringResource(R.string.offline_empty),
-                fontSize = 18.sp,
-                color = Color.White.copy(alpha = 0.8f)
-            )
-        } else {
-            // Fork: episodes grouped by series, then season (like the library), films on their own
-            val groups = remember(items) {
-                items.groupBy { if (it.type == "Episode" && it.seriesId != null) "s:" + it.seriesId else "m:" + it.id }
-                    .values
-                    .sortedBy { (it.first().seriesName ?: it.first().name).lowercase() }
+    var openSeries by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedId by remember { mutableStateOf<String?>(null) }
+    BackHandler(enabled = openSeries != null) { openSeries = null }
+
+    val firstFocus = remember { FocusRequester() }
+    LaunchedEffect(items.isNotEmpty(), openSeries) { runCatching { firstFocus.requestFocus() } }
+
+    val isTv = LocalIsTv.current
+    val hPad = if (isTv) 48.dp else 16.dp
+    val seriesItems = openSeries?.let { sid -> items.filter { it.seriesId == sid } }.orEmpty()
+
+    Column(modifier = Modifier.fillMaxSize().padding(horizontal = hPad, vertical = 20.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (openSeries != null) {
+                Surface(
+                    onClick = { openSeries = null },
+                    modifier = Modifier.size(44.dp),
+                    shape = ClickableSurfaceDefaults.shape(CircleShape),
+                    colors = ClickableSurfaceDefaults.colors(
+                        containerColor = Color.White.copy(alpha = 0.1f),
+                        contentColor = Color.White,
+                        focusedContainerColor = Color.White,
+                        focusedContentColor = Color.Black
+                    )
+                ) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, null, modifier = Modifier.align(Alignment.Center))
+                }
+                Spacer(modifier = Modifier.width(14.dp))
             }
-            var expanded by remember { mutableStateOf(setOf<String>()) }
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                contentPadding = PaddingValues(bottom = 40.dp)
-            ) {
-                groups.forEachIndexed { gi, group ->
-                    val first = group.first()
-                    val isSeries = first.type == "Episode" && first.seriesId != null
-                    val focusMod = if (gi == 0) Modifier.focusRequester(firstFocus) else Modifier
-                    if (!isSeries) {
-                        item(key = first.id) {
-                            DownloadRow(item = first, firstModifier = focusMod, onPlay = { onPlay(first.id) })
-                        }
-                    } else {
-                        val key = first.seriesId!!
-                        val isOpen = key in expanded
-                        item(key = "series:$key") {
-                            SeriesHeader(group, isOpen, focusMod) {
-                                expanded = if (isOpen) expanded - key else expanded + key
-                            }
-                        }
-                        if (isOpen) {
-                            group.groupBy { it.seasonNumber ?: 0 }.toSortedMap().forEach { (season, eps) ->
-                                item(key = "season:$key:$season") {
-                                    Text(
-                                        text = if (season > 0) stringResource(R.string.offline_season, season) else "",
-                                        fontSize = 16.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = Color.White.copy(alpha = 0.85f),
-                                        modifier = Modifier.padding(start = 24.dp, top = 4.dp)
-                                    )
-                                }
-                                items(eps.sortedBy { it.episodeNumber ?: 0 }, key = { it.id }) { ep ->
-                                    Box(modifier = Modifier.padding(start = 24.dp)) {
-                                        DownloadRow(item = ep, firstModifier = Modifier, onPlay = { onPlay(ep.id) }, episodeTitle = true)
+            Column {
+                Text(
+                    text = if (openSeries != null) (seriesItems.firstOrNull()?.seriesName ?: "") else stringResource(R.string.offline_downloads),
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = stringResource(R.string.offline_free_space, Formatter.formatFileSize(context, OfflineDownloads.freeBytes(context))),
+                    fontSize = 13.sp,
+                    color = Color.White.copy(alpha = 0.6f)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+
+        if (items.isEmpty()) {
+            Text(stringResource(R.string.offline_empty), fontSize = 18.sp, color = Color.White.copy(alpha = 0.8f))
+        } else {
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val minCell = if (isTv) 150.dp else 110.dp
+                val cols = maxOf(2, (maxWidth / minCell).toInt())
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(cols),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    contentPadding = PaddingValues(bottom = 40.dp)
+                ) {
+                    if (openSeries == null) {
+                        // Continue watching (offline resume points)
+                        val resume = items.filter { it.status == OfflineItem.STATUS_DONE && it.positionMs > 0 && !it.played }
+                            .sortedByDescending { it.lastPlayedAt }
+                        if (resume.isNotEmpty()) {
+                            item(span = { GridItemSpan(maxLineSpan) }, key = "resume_title") { SectionTitle(stringResource(R.string.offline_continue)) }
+                            item(span = { GridItemSpan(maxLineSpan) }, key = "resume_row") {
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                    itemsIndexed(resume, key = { i, it -> "r$i:${it.id}" }) { i, it ->
+                                        PosterCard(
+                                            item = it,
+                                            title = it.seriesName ?: it.name,
+                                            subtitle = episodeLabel(it) ?: formatMs(it.positionMs),
+                                            modifier = Modifier.width(minCell).let { m -> if (i == 0) m.focusRequester(firstFocus) else m },
+                                            onClick = { onPlay(it.id) },
+                                            onLongClick = { selectedId = it.id }
+                                        )
                                     }
                                 }
                             }
                         }
+                        val groups = items.groupBy { if (it.isSeriesEpisode()) "s:" + it.seriesId else "m:" + it.id }
+                            .values.sortedBy { (it.first().seriesName ?: it.first().name).lowercase() }
+                        item(span = { GridItemSpan(maxLineSpan) }, key = "all_title") { SectionTitle(stringResource(R.string.offline_all)) }
+                        itemsIndexed(groups, key = { i, g -> "g$i:${g.first().seriesId ?: g.first().id}" }) { i, group ->
+                            val first = group.first()
+                            val focus = if (i == 0 && resume.isEmpty()) Modifier.focusRequester(firstFocus) else Modifier
+                            if (first.isSeriesEpisode()) {
+                                PosterCard(
+                                    item = first,
+                                    title = first.seriesName ?: first.name,
+                                    subtitle = stringResource(R.string.offline_episodes, group.size),
+                                    modifier = focus,
+                                    badge = group.count { !it.played }.takeIf { it > 0 }?.toString(),
+                                    downloading = group.count { it.status != OfflineItem.STATUS_DONE },
+                                    onClick = { openSeries = first.seriesId },
+                                    onLongClick = { openSeries = first.seriesId }
+                                )
+                            } else {
+                                PosterCard(
+                                    item = first,
+                                    title = first.name,
+                                    subtitle = first.year?.toString() ?: "",
+                                    modifier = focus,
+                                    onClick = { selectedId = first.id },
+                                    onLongClick = { selectedId = first.id }
+                                )
+                            }
+                        }
+                    } else {
+                        var firstSet = false
+                        seriesItems.groupBy { it.seasonNumber ?: 0 }.toSortedMap().forEach { (season, eps) ->
+                            item(span = { GridItemSpan(maxLineSpan) }, key = "season$season") {
+                                SectionTitle(if (season > 0) stringResource(R.string.offline_season, season) else stringResource(R.string.offline_all))
+                            }
+                            val sorted = eps.sortedBy { it.episodeNumber ?: 0 }
+                            val giveFocus = !firstSet
+                            firstSet = true
+                            itemsIndexed(sorted, key = { i, it -> "e$season:$i:${it.id}" }) { i, ep ->
+                                PosterCard(
+                                    item = ep,
+                                    title = episodeLabel(ep) ?: ep.name,
+                                    subtitle = ep.name,
+                                    modifier = if (giveFocus && i == 0) Modifier.focusRequester(firstFocus) else Modifier,
+                                    onClick = { selectedId = ep.id },
+                                    onLongClick = { selectedId = ep.id }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    val selected = selectedId?.let { id -> all.firstOrNull { it.id == id } }
+    if (selected != null) {
+        OfflineItemDialog(
+            item = selected,
+            onDismiss = { selectedId = null },
+            onPlay = { fromStart ->
+                if (fromStart) OfflineDownloads.restart(context, selected.id)
+                selectedId = null
+                onPlay(selected.id)
+            }
+        )
+    } else if (selectedId != null) {
+        LaunchedEffect(Unit) { selectedId = null }
+    }
+}
+
+private fun episodeLabel(it: OfflineItem): String? =
+    if (it.type == "Episode" && it.episodeNumber != null) {
+        (it.seasonNumber?.let { s -> "S$s:" } ?: "") + "E${it.episodeNumber}"
+    } else null
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Color.White, modifier = Modifier.padding(top = 6.dp))
+}
+
+@Composable
+private fun PosterCard(
+    item: OfflineItem,
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    badge: String? = null,
+    downloading: Int = 0,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit
+) {
+    Column(modifier = modifier) {
+        Surface(
+            onClick = onClick,
+            onLongClick = onLongClick,
+            modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f),
+            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
+            scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
+            colors = ClickableSurfaceDefaults.colors(containerColor = Color(0xFF2D2D2D), focusedContainerColor = Color(0xFF2D2D2D)),
+            border = ClickableSurfaceDefaults.border(
+                focusedBorder = androidx.tv.material3.Border(androidx.compose.foundation.BorderStroke(3.dp, Color.White))
+            )
+        ) {
+            val poster = item.posterPath?.let { File(it) }?.takeIf { it.exists() }
+            if (poster != null) {
+                AsyncImage(model = poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            } else {
+                Icon(Icons.Default.Movie, null, tint = Color.Gray, modifier = Modifier.align(Alignment.Center).size(40.dp))
+            }
+            // top-right: unwatched count / watched check
+            if (badge != null) {
+                Box(
+                    modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).background(Accent, CircleShape).padding(horizontal = 8.dp, vertical = 2.dp)
+                ) { Text(badge, fontSize = 12.sp, color = Color.Black, fontWeight = FontWeight.Bold) }
+            } else if (item.played && downloading == 0) {
+                Box(
+                    modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(22.dp).background(Accent, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) { Icon(Icons.Default.Check, null, tint = Color.Black, modifier = Modifier.size(16.dp)) }
+            }
+            // download state
+            val state = when {
+                downloading > 0 -> "↓ $downloading"
+                item.status == OfflineItem.STATUS_DOWNLOADING -> "↓ ${item.progressPercent}%"
+                item.status == OfflineItem.STATUS_QUEUED -> stringResource(R.string.offline_queued)
+                item.status == OfflineItem.STATUS_PAUSED -> stringResource(R.string.offline_paused) + " ${item.progressPercent}%"
+                item.status == OfflineItem.STATUS_FAILED -> stringResource(R.string.offline_failed)
+                else -> null
+            }
+            if (state != null) {
+                Box(
+                    modifier = Modifier.align(Alignment.TopStart).padding(6.dp)
+                        .background(Color.Black.copy(alpha = 0.7f), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp)
+                ) {
+                    Text(state, fontSize = 11.sp, color = if (item.status == OfflineItem.STATUS_FAILED && downloading == 0) Color(0xFFFF8A80) else Color.White)
+                }
+            }
+            // bottom: watched progress (or download progress)
+            val frac = if (downloading == 0 && item.status != OfflineItem.STATUS_DONE) item.progressPercent / 100f
+                       else if (badge == null && downloading == 0) item.watchedFraction() else 0f
+            if (frac > 0f) {
+                Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(4.dp).background(Color.Black.copy(alpha = 0.5f))) {
+                    Box(modifier = Modifier.fillMaxWidth(frac).fillMaxHeight().background(if (item.status == OfflineItem.STATUS_DONE) Accent else Color.White))
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(title, fontSize = 14.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Medium)
+        if (subtitle.isNotEmpty()) {
+            Text(subtitle, fontSize = 12.sp, color = Color.White.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/** Fork: offline item page/menu, like the online one: resume, play from start, download control, delete. */
+@Composable
+private fun OfflineItemDialog(item: OfflineItem, onDismiss: () -> Unit, onPlay: (fromStart: Boolean) -> Unit) {
+    val context = LocalContext.current
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(
+            modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)).dismissOnOutsideTap(onDismiss),
+            contentAlignment = Alignment.Center
+        ) {
+            androidx.tv.material3.Surface(
+                modifier = Modifier.blockTaps().padding(16.dp).width(560.dp).heightIn(max = 560.dp),
+                shape = RoundedCornerShape(20.dp),
+                colors = SurfaceDefaults.colors(containerColor = Color(0xFF1C1C1C), contentColor = Color.White)
+            ) {
+                Column(modifier = Modifier.padding(20.dp).verticalScroll(rememberScrollState())) {
+                    Row {
+                        Box(
+                            modifier = Modifier.width(110.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(10.dp)).background(Color(0xFF2D2D2D)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            val poster = item.posterPath?.let { File(it) }?.takeIf { it.exists() }
+                            if (poster != null) AsyncImage(model = poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                            else Icon(Icons.Default.Movie, null, tint = Color.Gray)
+                        }
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            item.seriesName?.let { Text(it, fontSize = 14.sp, color = Color.White.copy(alpha = 0.7f), maxLines = 1) }
+                            Text(
+                                (episodeLabel(item)?.let { "$it · " } ?: "") + item.name,
+                                fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis
+                            )
+                            val info = listOfNotNull(
+                                item.year?.toString(),
+                                item.runTimeTicks?.takeIf { it > 0 }?.let { formatMs(it / 10_000) },
+                                item.totalBytes.takeIf { it > 0 }?.let { Formatter.formatFileSize(context, it) }
+                            ).joinToString(" · ")
+                            Text(info, fontSize = 13.sp, color = Color.White.copy(alpha = 0.6f))
+                            val frac = item.watchedFraction()
+                            if (frac > 0f && !item.played) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Box(modifier = Modifier.fillMaxWidth().height(4.dp).background(Color.White.copy(alpha = 0.15f), RoundedCornerShape(2.dp))) {
+                                    Box(modifier = Modifier.fillMaxWidth(frac).fillMaxHeight().background(Accent, RoundedCornerShape(2.dp)))
+                                }
+                            }
+                            if (item.status != OfflineItem.STATUS_DONE) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                val st = when (item.status) {
+                                    OfflineItem.STATUS_DOWNLOADING -> "${item.progressPercent}% · " + Formatter.formatFileSize(context, item.downloadedBytes)
+                                    OfflineItem.STATUS_PAUSED -> stringResource(R.string.offline_paused) + " · ${item.progressPercent}%"
+                                    OfflineItem.STATUS_FAILED -> stringResource(R.string.offline_failed) + (item.error?.let { " · $it" } ?: "")
+                                    else -> stringResource(R.string.offline_queued)
+                                }
+                                Text(st, fontSize = 13.sp, color = if (item.status == OfflineItem.STATUS_FAILED) Color(0xFFFF8A80) else Color.White.copy(alpha = 0.8f), maxLines = 3)
+                            }
+                        }
+                    }
+                    item.overview?.takeIf { it.isNotBlank() }?.let {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(it, fontSize = 13.sp, color = Color.White.copy(alpha = 0.8f), maxLines = 6, overflow = TextOverflow.Ellipsis)
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    val canResume = item.positionMs > 0 && !item.played
+                    if (item.status == OfflineItem.STATUS_DONE) {
+                        if (canResume) {
+                            ActionButton(Icons.Default.PlayArrow, stringResource(R.string.offline_resume_at, formatMs(item.positionMs)), Modifier.focusRequester(focus)) { onPlay(false) }
+                            ActionButton(Icons.Default.Replay, stringResource(R.string.offline_from_start)) { onPlay(true) }
+                        } else {
+                            ActionButton(Icons.Default.PlayArrow, stringResource(R.string.offline_play), Modifier.focusRequester(focus)) { onPlay(true) }
+                        }
+                    } else {
+                        when (item.status) {
+                            OfflineItem.STATUS_DOWNLOADING, OfflineItem.STATUS_QUEUED ->
+                                ActionButton(Icons.Default.Pause, stringResource(R.string.offline_pause), Modifier.focusRequester(focus)) { OfflineDownloads.pause(context, item.id) }
+                            OfflineItem.STATUS_PAUSED ->
+                                ActionButton(Icons.Default.PlayArrow, stringResource(R.string.offline_resume), Modifier.focusRequester(focus)) { OfflineDownloads.resume(context, item.id) }
+                            else ->
+                                ActionButton(Icons.Default.Refresh, stringResource(R.string.offline_retry), Modifier.focusRequester(focus)) { OfflineDownloads.resume(context, item.id) }
+                        }
+                    }
+                    ActionButton(Icons.Default.Delete, stringResource(R.string.offline_delete_short), danger = true) {
+                        OfflineDownloads.remove(context, item.id)
+                        onDismiss()
                     }
                 }
             }
@@ -153,179 +427,29 @@ fun DownloadsScreen(onPlay: (String) -> Unit) {
 }
 
 @Composable
-private fun SeriesHeader(group: List<OfflineItem>, isOpen: Boolean, modifier: Modifier, onToggle: () -> Unit) {
-    val context = LocalContext.current
-    val first = group.first()
-    val done = group.count { it.status == OfflineItem.STATUS_DONE }
-    val active = group.count { it.status == OfflineItem.STATUS_DOWNLOADING || it.status == OfflineItem.STATUS_QUEUED }
-    val total = group.sumOf { it.totalBytes }
-    Surface(
-        onClick = onToggle,
-        modifier = modifier.fillMaxWidth(),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(14.dp)),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.01f),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = Color.White.copy(alpha = 0.08f),
-            contentColor = Color.White,
-            focusedContainerColor = Color.White.copy(alpha = 0.25f),
-            focusedContentColor = Color.White
-        )
-    ) {
-        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Poster(first)
-            Spacer(modifier = Modifier.width(16.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = first.seriesName ?: first.name,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                val parts = buildList {
-                    add(stringResource(R.string.offline_episodes, group.size))
-                    if (total > 0) add(Formatter.formatFileSize(context, total))
-                    if (active > 0) add(stringResource(R.string.offline_downloading_count, active))
-                    else if (done < group.size) add(stringResource(R.string.offline_failed))
-                }
-                Text(parts.joinToString(" · "), fontSize = 14.sp, color = Color.White.copy(alpha = 0.7f))
-            }
-            Icon(
-                if (isOpen) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                contentDescription = null,
-                modifier = Modifier.size(28.dp)
-            )
-        }
-    }
-}
-
-@Composable
-private fun Poster(item: OfflineItem) {
-    Box(
-        modifier = Modifier
-            .width(64.dp)
-            .height(96.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(Color(0xFF2D2D2D)),
-        contentAlignment = Alignment.Center
-    ) {
-        val poster = item.posterPath?.let { File(it) }?.takeIf { it.exists() }
-        if (poster != null) {
-            AsyncImage(model = poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-        } else {
-            Icon(Icons.Default.Movie, contentDescription = null, tint = Color.Gray)
-        }
-    }
-}
-
-@Composable
-private fun DownloadRow(item: OfflineItem, firstModifier: Modifier, onPlay: () -> Unit, episodeTitle: Boolean = false) {
-    val context = LocalContext.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Color.White.copy(alpha = 0.06f), RoundedCornerShape(14.dp))
-            .padding(12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Poster(item)
-        Spacer(modifier = Modifier.width(16.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = if (episodeTitle) {
-                    val se = listOfNotNull(item.episodeNumber?.let { "E$it" }).joinToString("")
-                    if (se.isNotEmpty()) "$se · ${item.name}" else item.name
-                } else item.displayTitle,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = Color.White,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            val size = Formatter.formatFileSize(context, item.totalBytes)
-            val status = when (item.status) {
-                OfflineItem.STATUS_DONE -> stringResource(R.string.offline_done) + " · " + size
-                OfflineItem.STATUS_DOWNLOADING -> "${item.progressPercent}% · " +
-                    Formatter.formatFileSize(context, item.downloadedBytes) + " / " + size
-                OfflineItem.STATUS_PAUSED -> stringResource(R.string.offline_paused) + " · ${item.progressPercent}%"
-                OfflineItem.STATUS_FAILED -> stringResource(R.string.offline_failed)
-                else -> stringResource(R.string.offline_queued)
-            }
-            Text(text = status, fontSize = 14.sp, color = Color.White.copy(alpha = 0.7f))
-            item.error?.takeIf { item.status != OfflineItem.STATUS_DONE }?.let {
-                Text(text = it, fontSize = 12.sp, color = Color(0xFFFF8A80), maxLines = 2)
-            }
-            if (item.status == OfflineItem.STATUS_DOWNLOADING || item.status == OfflineItem.STATUS_PAUSED) {
-                Spacer(modifier = Modifier.height(6.dp))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(0.9f)
-                        .height(4.dp)
-                        .background(Color.White.copy(alpha = 0.15f), RoundedCornerShape(2.dp))
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(item.progressPercent / 100f)
-                            .height(4.dp)
-                            .background(Color(0xFF22D3EE), RoundedCornerShape(2.dp))
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(10.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                when (item.status) {
-                    OfflineItem.STATUS_DONE ->
-                        RowButton(Icons.Default.PlayArrow, stringResource(R.string.offline_play), firstModifier, onClick = onPlay)
-                    OfflineItem.STATUS_DOWNLOADING, OfflineItem.STATUS_QUEUED ->
-                        RowButton(Icons.Default.Pause, stringResource(R.string.offline_pause), firstModifier) {
-                            OfflineDownloads.pause(context, item.id)
-                        }
-                    OfflineItem.STATUS_PAUSED ->
-                        RowButton(Icons.Default.PlayArrow, stringResource(R.string.offline_resume), firstModifier) {
-                            OfflineDownloads.resume(context, item.id)
-                        }
-                    else ->
-                        RowButton(Icons.Default.Refresh, stringResource(R.string.offline_retry), firstModifier) {
-                            OfflineDownloads.resume(context, item.id)
-                        }
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                RowButton(Icons.Default.Delete, stringResource(R.string.offline_delete_short), Modifier, danger = true) {
-                    OfflineDownloads.remove(context, item.id)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun RowButton(
+private fun ActionButton(
     icon: ImageVector,
     label: String,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     danger: Boolean = false,
     onClick: () -> Unit
 ) {
     Surface(
         onClick = onClick,
-        modifier = modifier.height(48.dp),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(24.dp)),
+        modifier = modifier.fillMaxWidth().padding(vertical = 4.dp).height(50.dp),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.02f),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = Color.White.copy(alpha = 0.1f),
+            containerColor = Color.White.copy(alpha = 0.08f),
             contentColor = if (danger) Color(0xFFFF8A80) else Color.White,
             focusedContainerColor = Color.White,
             focusedContentColor = if (danger) Color(0xFFD32F2F) else Color.Black
         )
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp).fillMaxHeight(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Row(modifier = Modifier.padding(horizontal = 16.dp).fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp))
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(label, fontSize = 15.sp, maxLines = 1)
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(label, fontSize = 16.sp, maxLines = 1)
         }
     }
 }

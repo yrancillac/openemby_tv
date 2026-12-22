@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Forward30
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Replay10
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SkipNext
@@ -89,6 +90,7 @@ fun EmbyOsd(
     onNext: () -> Unit,
     onOpenPanel: (String) -> Unit,
     onToggleFavorite: () -> Unit,
+    onStop: () -> Unit = {},
     onShowStats: () -> Unit,
 ) {
     LaunchedEffect(Unit) {
@@ -188,6 +190,7 @@ fun EmbyOsd(
                     modifier = Modifier.focusRequester(playFocusRequester),
                     onClick = onPlayPause
                 )
+                OsdButton(Icons.Default.Stop, stringResource(R.string.osd_stop), onClick = onStop)
                 OsdButton(Icons.Default.Forward30, stringResource(R.string.osd_forward)) { onSeekBy(30_000) }
                 if (isSeries) {
                     OsdButton(Icons.Default.SkipNext, stringResource(R.string.osd_next), onClick = onNext)
@@ -202,11 +205,6 @@ fun EmbyOsd(
                 }
                 OsdButton(Icons.Default.Audiotrack, stringResource(R.string.audio_label)) { onOpenPanel("Audio") }
                 OsdButton(Icons.Default.Subtitles, stringResource(R.string.subtitles)) { onOpenPanel("Subtitles") }
-                OsdButton(
-                    if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                    stringResource(R.string.osd_favorite),
-                    onClick = onToggleFavorite
-                )
                 OsdButton(Icons.Default.Info, stringResource(R.string.osd_stats), onClick = onShowStats)
                 OsdButton(Icons.Default.Settings, stringResource(R.string.osd_settings)) { onOpenPanel("Correction") }
             }

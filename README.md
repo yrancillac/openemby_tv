@@ -34,7 +34,9 @@ This list grows with each release. Details per version: [CHANGELOG-fork.md](CHAN
 - **Max streaming quality** setting (original, 60, 40, 20, 10, 6 or 3 Mbps).
 - **Automatic FFmpeg audio fallback**: when the TV's own audio decoder fails on a track (e.g. AAC Main profile), playback restarts at the same position with the built-in FFmpeg decoder.
 - **Automatic server conversion** when a file can't be read directly by the device (e.g. unusual MKV files).
-- **Crash report** shown on the next start after an unexpected close.
+- **Crash report** shown on the next start after an unexpected close, with a Copy button.
+- **Stop button** in the player bar (Favorite removed from it).
+- **Offline library** laid out like the online one, with Continue watching and Resume / Play from start.
 - **Playback errors are shown** on screen and in Playback info (error code, cause and stream address) instead of failing silently.
 
 ### Player controls

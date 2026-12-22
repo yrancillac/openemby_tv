@@ -300,7 +300,7 @@ fun HomeScreen(
                 // 各库最新内容
                 itemsIndexed(
                     libraryLatestItems ?: emptyList(),
-                    key = { _, library -> library.id ?: library.hashCode() }
+                    key = { i, library -> "$i:${library.id}" }
                 ) { _, library ->
                     MediaSection(
                         title = library.name ?: "",
@@ -388,7 +388,7 @@ private fun MediaSection(
             ) {
                 itemsIndexed(
                     items,
-                    key = { _, item -> item.id ?: item.hashCode() }
+                    key = { i, item -> "$i:${item.id}" }
                 ) { index, item ->
 
                     val modifier = if ((isContinueWatching) && index == 0) {

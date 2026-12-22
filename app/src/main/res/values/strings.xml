@@ -457,4 +457,11 @@
     <string name="offline_season">Season %1$d</string>
     <string name="offline_episodes">%1$d episode(s)</string>
     <string name="offline_downloading_count">%1$d downloading</string>
+    <string name="crash_copy">Copy text</string>
+    <string name="crash_copied">Error copied</string>
+    <string name="osd_stop">Stop</string>
+    <string name="offline_continue">Continue watching</string>
+    <string name="offline_all">All downloads</string>
+    <string name="offline_resume_at">Resume from %1$s</string>
+    <string name="offline_from_start">Play from start</string>
 </resources>

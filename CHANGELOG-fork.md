@@ -1,3 +1,10 @@
+OpenEmby YaYa 2.0.30-yaya.13
+
+- Fixed: opening some films (e.g. Ramayana) closed the app when the same person appears twice in the cast.
+- Error report: new "Copy text" button to copy the whole error.
+- Player: Stop button next to Play; the Favorite button is removed from the player bar.
+- Downloads: new layout like the online library (posters, series → seasons → episodes), a "Continue watching" row, watched progress on posters, and an item page with Resume / Play from start / pause or retry the download / Delete.
+
 OpenEmby YaYa 2.0.30-yaya.12
 
 - Files the device can't read directly (e.g. "No valid varint length mask found" on some MKV files) now switch automatically to server conversion at the same position, instead of retrying the same file.

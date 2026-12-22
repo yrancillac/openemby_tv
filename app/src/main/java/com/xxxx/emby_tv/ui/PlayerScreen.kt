@@ -2353,6 +2353,7 @@ fun PlayerScreen(
                         showMenu = true
                     },
                     onToggleFavorite = { toggleFavorite() },
+                    onStop = { onExit() },
                     onShowStats = {
                         osdVisible = false
                         isShowInfo = true

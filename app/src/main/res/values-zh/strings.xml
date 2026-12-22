@@ -457,4 +457,11 @@
     <string name="offline_season">第 %1$d 季</string>
     <string name="offline_episodes">%1$d 集</string>
     <string name="offline_downloading_count">%1$d 个下载中</string>
+    <string name="crash_copy">复制文本</string>
+    <string name="crash_copied">已复制</string>
+    <string name="osd_stop">停止</string>
+    <string name="offline_continue">继续观看</string>
+    <string name="offline_all">全部下载</string>
+    <string name="offline_resume_at">从 %1$s 继续</string>
+    <string name="offline_from_start">从头播放</string>
 </resources>
