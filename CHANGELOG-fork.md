@@ -1,3 +1,7 @@
+OpenEmby YaYa 2.0.30-yaya.15
+
+- Updates on old Android (6.x, e.g. projectors): the app now carries up-to-date root certificates, so downloading a new version from GitHub no longer fails with "Trust anchor for certification path not found".
+
 OpenEmby YaYa 2.0.30-yaya.14
 
 - Skip Intro: when the countdown ends, the intro is skipped automatically (no click needed). With "Auto skip intro" on, it is skipped right away.

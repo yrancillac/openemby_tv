@@ -90,7 +90,7 @@ class AppUpdateManager(private val context: Context) {
             try { urlTag.writeText(url) } catch (e: Exception) { Log.w(TAG, "url tag", e) }
         }
 
-        val client = HttpClient.getClient(context).newBuilder()
+        val client = com.xxxx.emby_tv.data.remote.ModernRoots.apply(context, HttpClient.getClient(context).newBuilder())
             .connectTimeout(20, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .callTimeout(0, TimeUnit.SECONDS)
