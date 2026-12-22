@@ -459,7 +459,10 @@ object EmbyApi {
                     "&reqformat=json" +
                     (selectedAudioIndex?.let { "&AudioStreamIndex=$it" } ?: "") +
                     (selectedSubtitleIndex?.let { "&SubtitleStreamIndex=$it" } ?: "") +
-                    (mediaSourceId?.let { "&MediaSourceId=$it" } ?: "")
+                    (mediaSourceId?.let { "&MediaSourceId=$it" } ?: "") +
+                    // Fork: server conversion asked (player menu or automatic fallback) -> no direct play/stream
+                    (if (com.xxxx.emby_tv.data.local.PlaybackQualityOverride.valueFor(mediaId) >= 0)
+                        "&EnableDirectPlay=false&EnableDirectStream=false" else "")
 
             val result = httpAsJsonObject(context, serverUrl, apiKey, deviceId, url, "POST", body)
             gson.fromJson(result, MediaDto::class.java)

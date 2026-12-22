@@ -25,8 +25,8 @@ android {
         applicationId = "com.yaya.openemby"
         minSdk = 23
         targetSdk = 36
-        versionName = "2.0.30-yaya.13"
-        versionCode = 23013
+        versionName = "2.0.30-yaya.14"
+        versionCode = 23014
 //        versionCode = 92
 
     }

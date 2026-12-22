@@ -385,6 +385,7 @@ fun EmbyTvApp() {
                             mediaId = mediaId,
                             playbackPositionTicks = playbackPositionTicks,
                             playerViewModel = playerViewModel,
+                            onExit = { navController.popBackStack() },
                             onNavigateToPlayer = { nextItem ->
                                 val nextId = nextItem.id ?: ""
                                 val nextPos = nextItem.userData?.playbackPositionTicks ?: 0L

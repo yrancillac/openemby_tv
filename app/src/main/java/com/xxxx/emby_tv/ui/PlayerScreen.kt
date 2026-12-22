@@ -1702,7 +1702,7 @@ fun PlayerScreen(
                     player.seekTo(introEndMs!!)
                     hasAutoSkipped = true
                     showSkipIntroButton = false
-                } else if (!autoSkipIntro) {
+                } else if (!autoSkipIntro && !hasAutoSkipped) {
                     // 如果未启用自动跳过，显示跳过按钮
                     showSkipIntroButton = true
                 }
@@ -2316,7 +2316,10 @@ fun PlayerScreen(
                         player.seekTo(introEndMs!!)
                     },
                     onTimeout = {
+                        // Fork: end of the countdown skips the intro by itself (no click needed)
                         showSkipIntroButton = false
+                        hasAutoSkipped = true
+                        if (player.currentPosition < introEndMs!!) player.seekTo(introEndMs!!)
                     },
                     countdownSeconds = 5
                 )

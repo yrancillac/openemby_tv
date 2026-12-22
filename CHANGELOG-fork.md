@@ -1,3 +1,9 @@
+OpenEmby YaYa 2.0.30-yaya.14
+
+- Skip Intro: when the countdown ends, the intro is skipped automatically (no click needed). With "Auto skip intro" on, it is skipped right away.
+- Player: the Stop button now closes the player.
+- Server conversion (player menu or automatic fallback) now really forces the server to convert, instead of sending the same file again (fixes "Response code: 416" loops).
+
 OpenEmby YaYa 2.0.30-yaya.13
 
 - Fixed: opening some films (e.g. Ramayana) closed the app when the same person appears twice in the cast.
