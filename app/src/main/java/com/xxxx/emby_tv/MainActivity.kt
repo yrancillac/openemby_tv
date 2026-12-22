@@ -122,6 +122,7 @@ fun EmbyTvApp() {
         ) {
             BuildGradientBackground(context = context, themeColor = currentThemeColor) {
                 com.xxxx.emby_tv.ui.MobileAdaptation {
+                com.xxxx.emby_tv.ui.CrashReportDialog()
                 androidx.compose.runtime.CompositionLocalProvider(
                     com.xxxx.emby_tv.ui.LocalAppNavController provides navController
                 ) {

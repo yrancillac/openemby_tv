@@ -1,5 +1,7 @@
 package com.xxxx.emby_tv.ui.components
 
+import com.xxxx.emby_tv.ui.touch.blockTaps
+import com.xxxx.emby_tv.ui.touch.dismissOnOutsideTap
 import com.xxxx.emby_tv.ui.touch.touchClickable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -69,12 +71,14 @@ fun MenuDialog(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .dismissOnOutsideTap { onDismiss() }
                 ,
                 contentAlignment = Alignment.Center
             ) {
                 // 2. 菜单容器：玻璃拟态卡片
                 Surface(
                     modifier = Modifier
+                        .blockTaps()
                         .width(500.dp) // 菜单不需要太宽，窄一点更精致
                         .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.9).dp), // 菜单项较多时允许滚动，避免超出屏幕
                     shape = RoundedCornerShape(24.dp),

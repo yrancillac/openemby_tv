@@ -1,5 +1,7 @@
 package com.xxxx.emby_tv.ui.components
 
+import com.xxxx.emby_tv.ui.touch.blockTaps
+import com.xxxx.emby_tv.ui.touch.dismissOnOutsideTap
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -243,6 +245,7 @@ fun ItemActionsDialog(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .dismissOnOutsideTap { onDismiss() }
                 .onPreviewKeyEvent { event ->
                     if (keyPressedInMenu) return@onPreviewKeyEvent false
                     if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0) {
@@ -259,8 +262,9 @@ fun ItemActionsDialog(
         ) {
             Surface(
                 modifier = Modifier
-                    .width(420.dp)
-                    .padding(24.dp),
+                    .padding(24.dp)
+                    .blockTaps()
+                    .width(420.dp),
                 shape = RoundedCornerShape(16.dp),
                 border = Border(BorderStroke(1.dp, Color.White.copy(alpha = 0.12f))),
                 colors = SurfaceDefaults.colors(

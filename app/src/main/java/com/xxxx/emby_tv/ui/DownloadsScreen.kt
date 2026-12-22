@@ -28,6 +28,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -96,16 +100,52 @@ fun DownloadsScreen(onPlay: (String) -> Unit) {
                 color = Color.White.copy(alpha = 0.8f)
             )
         } else {
+            // Fork: episodes grouped by series, then season (like the library), films on their own
+            val groups = remember(items) {
+                items.groupBy { if (it.type == "Episode" && it.seriesId != null) "s:" + it.seriesId else "m:" + it.id }
+                    .values
+                    .sortedBy { (it.first().seriesName ?: it.first().name).lowercase() }
+            }
+            var expanded by remember { mutableStateOf(setOf<String>()) }
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 contentPadding = PaddingValues(bottom = 40.dp)
             ) {
-                items(items, key = { it.id }) { item ->
-                    DownloadRow(
-                        item = item,
-                        firstModifier = if (item.id == items.first().id) Modifier.focusRequester(firstFocus) else Modifier,
-                        onPlay = { onPlay(item.id) }
-                    )
+                groups.forEachIndexed { gi, group ->
+                    val first = group.first()
+                    val isSeries = first.type == "Episode" && first.seriesId != null
+                    val focusMod = if (gi == 0) Modifier.focusRequester(firstFocus) else Modifier
+                    if (!isSeries) {
+                        item(key = first.id) {
+                            DownloadRow(item = first, firstModifier = focusMod, onPlay = { onPlay(first.id) })
+                        }
+                    } else {
+                        val key = first.seriesId!!
+                        val isOpen = key in expanded
+                        item(key = "series:$key") {
+                            SeriesHeader(group, isOpen, focusMod) {
+                                expanded = if (isOpen) expanded - key else expanded + key
+                            }
+                        }
+                        if (isOpen) {
+                            group.groupBy { it.seasonNumber ?: 0 }.toSortedMap().forEach { (season, eps) ->
+                                item(key = "season:$key:$season") {
+                                    Text(
+                                        text = if (season > 0) stringResource(R.string.offline_season, season) else "",
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Color.White.copy(alpha = 0.85f),
+                                        modifier = Modifier.padding(start = 24.dp, top = 4.dp)
+                                    )
+                                }
+                                items(eps.sortedBy { it.episodeNumber ?: 0 }, key = { it.id }) { ep ->
+                                    Box(modifier = Modifier.padding(start = 24.dp)) {
+                                        DownloadRow(item = ep, firstModifier = Modifier, onPlay = { onPlay(ep.id) }, episodeTitle = true)
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -113,7 +153,74 @@ fun DownloadsScreen(onPlay: (String) -> Unit) {
 }
 
 @Composable
-private fun DownloadRow(item: OfflineItem, firstModifier: Modifier, onPlay: () -> Unit) {
+private fun SeriesHeader(group: List<OfflineItem>, isOpen: Boolean, modifier: Modifier, onToggle: () -> Unit) {
+    val context = LocalContext.current
+    val first = group.first()
+    val done = group.count { it.status == OfflineItem.STATUS_DONE }
+    val active = group.count { it.status == OfflineItem.STATUS_DOWNLOADING || it.status == OfflineItem.STATUS_QUEUED }
+    val total = group.sumOf { it.totalBytes }
+    Surface(
+        onClick = onToggle,
+        modifier = modifier.fillMaxWidth(),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(14.dp)),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.01f),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = Color.White.copy(alpha = 0.08f),
+            contentColor = Color.White,
+            focusedContainerColor = Color.White.copy(alpha = 0.25f),
+            focusedContentColor = Color.White
+        )
+    ) {
+        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Poster(first)
+            Spacer(modifier = Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = first.seriesName ?: first.name,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                val parts = buildList {
+                    add(stringResource(R.string.offline_episodes, group.size))
+                    if (total > 0) add(Formatter.formatFileSize(context, total))
+                    if (active > 0) add(stringResource(R.string.offline_downloading_count, active))
+                    else if (done < group.size) add(stringResource(R.string.offline_failed))
+                }
+                Text(parts.joinToString(" · "), fontSize = 14.sp, color = Color.White.copy(alpha = 0.7f))
+            }
+            Icon(
+                if (isOpen) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                contentDescription = null,
+                modifier = Modifier.size(28.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun Poster(item: OfflineItem) {
+    Box(
+        modifier = Modifier
+            .width(64.dp)
+            .height(96.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(Color(0xFF2D2D2D)),
+        contentAlignment = Alignment.Center
+    ) {
+        val poster = item.posterPath?.let { File(it) }?.takeIf { it.exists() }
+        if (poster != null) {
+            AsyncImage(model = poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        } else {
+            Icon(Icons.Default.Movie, contentDescription = null, tint = Color.Gray)
+        }
+    }
+}
+
+@Composable
+private fun DownloadRow(item: OfflineItem, firstModifier: Modifier, onPlay: () -> Unit, episodeTitle: Boolean = false) {
     val context = LocalContext.current
     Row(
         modifier = Modifier
@@ -122,25 +229,14 @@ private fun DownloadRow(item: OfflineItem, firstModifier: Modifier, onPlay: () -
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .width(64.dp)
-                .height(96.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(Color(0xFF2D2D2D)),
-            contentAlignment = Alignment.Center
-        ) {
-            val poster = item.posterPath?.let { File(it) }?.takeIf { it.exists() }
-            if (poster != null) {
-                AsyncImage(model = poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            } else {
-                Icon(Icons.Default.Movie, contentDescription = null, tint = Color.Gray)
-            }
-        }
+        Poster(item)
         Spacer(modifier = Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = item.displayTitle,
+                text = if (episodeTitle) {
+                    val se = listOfNotNull(item.episodeNumber?.let { "E$it" }).joinToString("")
+                    if (se.isNotEmpty()) "$se · ${item.name}" else item.name
+                } else item.displayTitle,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = Color.White,

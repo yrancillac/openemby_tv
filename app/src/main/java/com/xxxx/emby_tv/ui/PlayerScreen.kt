@@ -1014,6 +1014,23 @@ fun PlayerScreen(
         hasTriedTranscodeFallback = true
         Log.d("PlayerScreen", "开始执行转码回退逻辑")
 
+        // Fork: the old fallback asked again for playback info and took the *direct* stream first,
+        // i.e. the same file that just failed (e.g. a Matroska file ExoPlayer can't parse:
+        // "No valid varint length mask found"). Now the server converts the stream instead
+        // (same mechanism as Quality > Server conversion in the player menu), at the same position.
+        scope.launch {
+            android.widget.Toast.makeText(
+                context, context.getString(R.string.player_fallback_server), android.widget.Toast.LENGTH_LONG
+            ).show()
+        }
+        lastPlayerError = null
+        qualitySelection = 0
+        com.xxxx.emby_tv.data.local.PlaybackQualityOverride.mediaId = mediaId
+        com.xxxx.emby_tv.data.local.PlaybackQualityOverride.value = 0
+        playbackCorrection = 1
+        playbackTrigger++
+        if (true) return
+
         // 使用 rememberCoroutineScope() 替代 GlobalScope，确保协程可取消
         scope.launch(Dispatchers.IO) {
             val requestAudioIndex = if (selectedAudioIndex <= -1) null else selectedAudioIndex

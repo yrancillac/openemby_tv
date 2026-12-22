@@ -450,4 +450,11 @@
     <string name="player_quality_hint">播放卡顿时可降低画质：服务器将视频转码到所选码率。仅对当前内容有效。</string>
     <string name="offline_folder">离线</string>
     <string name="offline_delete_short">删除</string>
+    <string name="crash_title">应用上次意外退出</string>
+    <string name="crash_hint">请拍下此屏幕并发送，以便修复问题。</string>
+    <string name="crash_close">关闭</string>
+    <string name="player_fallback_server">此设备无法直接播放该文件：正在切换到服务器转码…</string>
+    <string name="offline_season">第 %1$d 季</string>
+    <string name="offline_episodes">%1$d 集</string>
+    <string name="offline_downloading_count">%1$d 个下载中</string>
 </resources>

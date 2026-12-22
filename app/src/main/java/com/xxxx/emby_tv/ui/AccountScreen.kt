@@ -1,5 +1,7 @@
 package com.xxxx.emby_tv.ui
 
+import com.xxxx.emby_tv.ui.touch.blockTaps
+import com.xxxx.emby_tv.ui.touch.dismissOnOutsideTap
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -341,11 +343,12 @@ private fun DeleteConfirmDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Box(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().dismissOnOutsideTap { onDismiss() },
             contentAlignment = Alignment.Center
         ) {
             Surface(
                 modifier = Modifier
+                    .blockTaps()
                     .width(420.dp)
                     .wrapContentHeight(),
                 shape = RoundedCornerShape(20.dp),

@@ -1,6 +1,8 @@
 package com.xxxx.emby_tv.ui.components
 
 
+import com.xxxx.emby_tv.ui.touch.blockTaps
+import com.xxxx.emby_tv.ui.touch.dismissOnOutsideTap
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -175,12 +177,14 @@ fun PlayerMenu(
     ) {
         Box(
             modifier = Modifier
-                .fillMaxSize(),
+                .fillMaxSize()
+                .dismissOnOutsideTap { onDismiss() },
             contentAlignment = Alignment.BottomCenter,
 
             ) {
             Surface(
                 modifier = Modifier
+                    .blockTaps()
                     .fillMaxWidth()
                     .fillMaxHeight(0.75f),
                 shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),

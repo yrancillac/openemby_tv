@@ -1,3 +1,10 @@
+OpenEmby YaYa 2.0.30-yaya.12
+
+- Files the device can't read directly (e.g. "No valid varint length mask found" on some MKV files) now switch automatically to server conversion at the same position, instead of retrying the same file.
+- Downloads: episodes are grouped by series and season (tap a series to open it), films stay on their own.
+- Popups (item menu, main menu, player menu, sort, account) close when you tap outside them.
+- If the app ever closes unexpectedly, the error is shown on the next start so it can be reported.
+
 OpenEmby YaYa 2.0.30-yaya.11
 
 - Downloads screen: buttons under the title so long names stay readable on a phone in portrait.

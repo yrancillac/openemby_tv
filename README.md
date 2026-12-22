@@ -33,6 +33,8 @@ This list grows with each release. Details per version: [CHANGELOG-fork.md](CHAN
 - **Tunneled playback** on/off setting, **off by default** (the original enabled it automatically).
 - **Max streaming quality** setting (original, 60, 40, 20, 10, 6 or 3 Mbps).
 - **Automatic FFmpeg audio fallback**: when the TV's own audio decoder fails on a track (e.g. AAC Main profile), playback restarts at the same position with the built-in FFmpeg decoder.
+- **Automatic server conversion** when a file can't be read directly by the device (e.g. unusual MKV files).
+- **Crash report** shown on the next start after an unexpected close.
 - **Playback errors are shown** on screen and in Playback info (error code, cause and stream address) instead of failing silently.
 
 ### Player controls

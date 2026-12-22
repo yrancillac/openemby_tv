@@ -226,3 +226,9 @@ fun OutlinedButton(
     interactionSource = interactionSource,
     content = content
 )
+
+/** Fork: tap on the dimmed area around a popup closes it (touch screens). */
+fun Modifier.dismissOnOutsideTap(onDismiss: () -> Unit): Modifier = touchClickable(onClick = onDismiss)
+
+/** Fork: taps inside a popup panel must not reach the "outside" handler behind it. */
+fun Modifier.blockTaps(): Modifier = this.then(Modifier.pointerInput(Unit) { detectTapGestures { } })

@@ -450,4 +450,11 @@
     <string name="player_quality_hint">Lower the quality if playback stutters: the server converts the video to the chosen bitrate. Applies to this item only.</string>
     <string name="offline_folder">Offline</string>
     <string name="offline_delete_short">Delete</string>
+    <string name="crash_title">The app stopped unexpectedly last time</string>
+    <string name="crash_hint">Take a photo of this screen and send it so the problem can be fixed.</string>
+    <string name="crash_close">Close</string>
+    <string name="player_fallback_server">This file can\'t be read directly on this device: switching to server conversion…</string>
+    <string name="offline_season">Season %1$d</string>
+    <string name="offline_episodes">%1$d episode(s)</string>
+    <string name="offline_downloading_count">%1$d downloading</string>
 </resources>

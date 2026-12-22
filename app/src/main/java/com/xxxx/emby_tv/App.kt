@@ -17,6 +17,16 @@ class App : Application() {
         val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             Log.e("App", "Uncaught exception on ${thread.name}", throwable)
+            // Fork: keep the crash so it can be shown on the next start (no logcat on a TV/phone)
+            try {
+                val sw = java.io.StringWriter()
+                throwable.printStackTrace(java.io.PrintWriter(sw))
+                java.io.File(filesDir, "last_crash.txt").writeText(
+                    "OpenEmby YaYa ${BuildConfig.VERSION_NAME} · ${android.os.Build.MODEL} · Android ${android.os.Build.VERSION.RELEASE}\n" +
+                        "thread=${thread.name}\n" + sw.toString().take(6000)
+                )
+            } catch (_: Throwable) {
+            }
             val msg = throwable.message ?: throwable.cause?.message ?: ""
             val prefs = com.xxxx.emby_tv.data.local.PreferencesManager(this)
             val proxyOn = prefs.proxyEnabled && prefs.proxyHost.isNotEmpty()
