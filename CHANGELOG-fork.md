@@ -1,3 +1,7 @@
+OpenEmby YaYa 2.0.30-yaya.18
+
+- Downloads: the focused card is no longer cut at the left edge (rounded corners and zoom now fully visible), and "Continue watching" cards have the same size as the grid.
+
 OpenEmby YaYa 2.0.30-yaya.17
 
 - Liquid Glass theme now applies everywhere: main menu, item pages and menus (online and offline), player menus, sort, account, login and error dialogs, top bar, settings lists and the theme picker.

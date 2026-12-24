@@ -155,12 +155,13 @@ fun DownloadsScreen(onPlay: (String) -> Unit) {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 // Fork: same grid as the online library (6 posters per row on TV, halved in portrait)
                 val cols = com.xxxx.emby_tv.ui.adaptiveColumns(6)
-                val minCell = (maxWidth - 22.dp * (cols - 1)) / cols
+                val minCell = (maxWidth - 28.dp - 22.dp * (cols - 1)) / cols
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(cols),
                     horizontalArrangement = Arrangement.spacedBy(22.dp),
                     verticalArrangement = Arrangement.spacedBy(22.dp),
-                    contentPadding = PaddingValues(bottom = 40.dp)
+                    // Fork: room around the cards so the focus zoom is not cut at the edges
+                    contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 40.dp)
                 ) {
                     if (openSeries == null) {
                         // Continue watching (offline resume points)
@@ -169,7 +170,10 @@ fun DownloadsScreen(onPlay: (String) -> Unit) {
                         if (resume.isNotEmpty()) {
                             item(span = { GridItemSpan(maxLineSpan) }, key = "resume_title") { SectionTitle(stringResource(R.string.offline_continue)) }
                             item(span = { GridItemSpan(maxLineSpan) }, key = "resume_row") {
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                LazyRow(
+                                    horizontalArrangement = Arrangement.spacedBy(22.dp),
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 16.dp)
+                                ) {
                                     itemsIndexed(resume, key = { i, it -> "r$i:${it.id}" }) { i, it ->
                                         PosterCard(
                                             item = it,
