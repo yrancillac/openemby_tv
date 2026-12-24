@@ -365,7 +365,7 @@ private fun SortDialog(
                     .heightIn(max = 480.dp),
                 shape = RoundedCornerShape(16.dp),
                 colors = SurfaceDefaults.colors(
-                    containerColor = Color(0xFF1A1A1A).copy(alpha = 0.95f),
+                    containerColor = com.xxxx.emby_tv.ui.theme.panelColor(Color(0xFF1A1A1A).copy(alpha = 0.95f)),
                     contentColor = Color.White
                 ),
                 border = Border(BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)))

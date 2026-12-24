@@ -82,6 +82,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         }
 
         currentParentId = parentId
+        currentFilter = prefsManager.getLibraryFilter(parentId)
         currentType = type
         currentPage = 0
         hasMoreData = true
@@ -95,6 +96,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         currentFilter = filter
         prefsManager.librarySortBy = sortBy
         prefsManager.librarySortOrder = sortOrder
+        currentParentId?.let { prefsManager.setLibraryFilter(it, filter) }
         currentPage = 0
         hasMoreData = true
 

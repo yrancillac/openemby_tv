@@ -1,0 +1,33 @@
+package com.xxxx.emby_tv.ui.theme
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+
+/**
+ * Fork: "Liquid Glass" theme (soft pink / purple / coral gradient, translucent frosted panels),
+ * inspired by the user's Home Assistant "Soft Gradient" dashboard. Old Android has no real blur,
+ * so the glass effect is done with translucent tinted fills and thin light borders.
+ */
+const val LIQUID_GLASS_ID = "liquid_glass"
+
+val LocalGlass = staticCompositionLocalOf { false }
+
+object Glass {
+    val panel = Color(0xFF2B1D4A).copy(alpha = 0.78f)
+    val card = Color.White.copy(alpha = 0.10f)
+    val cardFocused = Color.White.copy(alpha = 0.26f)
+    val stroke = Color.White.copy(alpha = 0.22f)
+    val strokeStrong = Color.White.copy(alpha = 0.85f)
+}
+
+/** Panel / dialog background: glass when the Liquid Glass theme is on, else [default]. */
+@Composable
+fun panelColor(default: Color): Color = if (LocalGlass.current) Glass.panel else default
+
+/** Thin light outline for glass panels (null when the theme is off). */
+@Composable
+fun glassStroke(): BorderStroke? = if (LocalGlass.current) BorderStroke(1.dp, Glass.stroke) else null
+
+private val Int.dp get() = androidx.compose.ui.unit.Dp(this.toFloat())

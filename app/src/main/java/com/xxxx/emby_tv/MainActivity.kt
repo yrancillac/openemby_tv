@@ -261,7 +261,11 @@ fun EmbyTvApp() {
                         val itemId = backStackEntry.arguments?.getString("itemId") ?: ""
                         com.xxxx.emby_tv.ui.OfflinePlayerScreen(
                             itemId = itemId,
-                            onExit = { navController.popBackStack() }
+                            onExit = { navController.popBackStack() },
+                            onOpenItem = { next ->
+                                navController.popBackStack()
+                                navController.navigate("offline_player/$next")
+                            }
                         )
                     }
 

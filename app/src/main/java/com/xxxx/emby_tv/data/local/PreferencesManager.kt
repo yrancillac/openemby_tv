@@ -79,6 +79,11 @@ class PreferencesManager(context: Context) {
         get() = prefs.getString(KEY_LIBRARY_SORT_ORDER, "Ascending") ?: "Ascending"
         set(value) = prefs.edit().putString(KEY_LIBRARY_SORT_ORDER, value).apply()
 
+    /** Fork: filter chosen in a library (Movies, Series…), kept per library. */
+    fun getLibraryFilter(parentId: String): String? = prefs.getString("library_filter_$parentId", null)
+    fun setLibraryFilter(parentId: String, filter: String?) =
+        prefs.edit().apply { if (filter == null) remove("library_filter_$parentId") else putString("library_filter_$parentId", filter) }.apply()
+
     // === 代理设置 ===
 
     var proxyEnabled: Boolean

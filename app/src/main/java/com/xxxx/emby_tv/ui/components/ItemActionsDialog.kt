@@ -268,7 +268,7 @@ fun ItemActionsDialog(
                 shape = RoundedCornerShape(16.dp),
                 border = Border(BorderStroke(1.dp, Color.White.copy(alpha = 0.12f))),
                 colors = SurfaceDefaults.colors(
-                    containerColor = Color(0xFF1B1B22).copy(alpha = 0.97f),
+                    containerColor = com.xxxx.emby_tv.ui.theme.panelColor(Color(0xFF1B1B22).copy(alpha = 0.97f)),
                     contentColor = Color.White
                 )
             ) {

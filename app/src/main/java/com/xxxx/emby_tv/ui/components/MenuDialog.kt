@@ -84,7 +84,7 @@ fun MenuDialog(
                     shape = RoundedCornerShape(24.dp),
                     border = Border(BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))),
                     colors = SurfaceDefaults.colors(
-                        containerColor = MaterialTheme.colorScheme.onPrimary,
+                        containerColor = com.xxxx.emby_tv.ui.theme.panelColor(MaterialTheme.colorScheme.onPrimary),
                         contentColor = MaterialTheme.colorScheme.primary
                     )
                 ) {

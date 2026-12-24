@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -32,6 +33,7 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -71,7 +73,15 @@ fun BuildItem(
     onMenuClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     imageOverride: Any? = null,
+    showOfflineBadge: Boolean = true,
 ) {
+    // Fork: "downloaded" badge when this item (or an episode of this series) is available offline
+    val offlineItems by com.xxxx.emby_tv.data.download.OfflineDownloads.items.collectAsState()
+    val isOffline = showOfflineBadge && item.id != null && offlineItems.any {
+        it.status == com.xxxx.emby_tv.data.download.OfflineItem.STATUS_DONE &&
+            (it.id == item.id || it.seriesId == item.id)
+    }
+    val glass = com.xxxx.emby_tv.ui.theme.LocalGlass.current
     val primaryColor = MaterialTheme.colorScheme.secondary
     val isSeries = item.isSeries
     val userData = item.userData
@@ -93,7 +103,10 @@ fun BuildItem(
         onClick = onItemClick,
         touchLongClick = onLongClick,
         shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(12.dp)),
-        border = ClickableSurfaceDefaults.border(
+        border = if (glass) ClickableSurfaceDefaults.border(
+            border = Border(BorderStroke(1.dp, com.xxxx.emby_tv.ui.theme.Glass.stroke)),
+            focusedBorder = Border(BorderStroke(2.dp, com.xxxx.emby_tv.ui.theme.Glass.strokeStrong))
+        ) else ClickableSurfaceDefaults.border(
             focusedBorder = Border(
                 BorderStroke(
                     2.dp,
@@ -103,7 +116,13 @@ fun BuildItem(
         ),
         scale = ClickableSurfaceDefaults
             .scale(focusedScale = 1.1f),
-        colors = ClickableSurfaceDefaults.colors(
+        colors = if (glass) ClickableSurfaceDefaults.colors(
+            containerColor = com.xxxx.emby_tv.ui.theme.Glass.card,
+            focusedContainerColor = com.xxxx.emby_tv.ui.theme.Glass.cardFocused,
+            contentColor = Color.White,
+            pressedContentColor = Color.White,
+            focusedContentColor = Color.White
+        ) else ClickableSurfaceDefaults.colors(
             containerColor = Color.Black.copy(alpha = 0.2f),
             focusedContainerColor = MaterialTheme.colorScheme.onSurface,
             contentColor = MaterialTheme.colorScheme.onSurface,
@@ -269,6 +288,24 @@ fun BuildItem(
                                 textAlign = TextAlign.Center,
                             )
                         }
+                    }
+                }
+
+                if (isOffline) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(bottom = 8.dp, end = 6.dp)
+                            .size(22.dp)
+                            .background(Color.Black.copy(alpha = 0.65f), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.DownloadDone,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(14.dp)
+                        )
                     }
                 }
 

@@ -76,10 +76,12 @@ fun Emby_tvTheme(
         onSurface = Color.White
     )
 
-    MaterialTheme(
-        colorScheme = embyTvColorScheme,
-        content = content
-    )
+    MaterialTheme(colorScheme = embyTvColorScheme) {
+        androidx.compose.runtime.CompositionLocalProvider(
+            com.xxxx.emby_tv.ui.theme.LocalGlass provides (themeColor.id == com.xxxx.emby_tv.ui.theme.LIQUID_GLASS_ID),
+            content = content
+        )
+    }
 }
 
 

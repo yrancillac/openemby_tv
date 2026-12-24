@@ -190,7 +190,7 @@ fun PlayerMenu(
                 shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
                 border = Border(BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))),
                 colors = SurfaceDefaults.colors(
-                    containerColor = Color(0xFF161616).copy(alpha = 0.5f),
+                    containerColor = com.xxxx.emby_tv.ui.theme.panelColor(Color(0xFF161616).copy(alpha = 0.5f)),
                     contentColor = Color.White
                 )
 

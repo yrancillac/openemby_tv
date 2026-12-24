@@ -464,4 +464,17 @@
     <string name="offline_all">All downloads</string>
     <string name="offline_resume_at">Resume from %1$s</string>
     <string name="offline_from_start">Play from start</string>
+    <string name="offline_open_series">Open series</string>
+    <string name="offline_pause_all">Pause all downloads</string>
+    <string name="offline_resume_all">Resume all downloads</string>
+    <string name="offline_delete_series">Delete all episodes</string>
+    <string name="offline_delete_series_confirm">Press again to delete all episodes</string>
+    <string name="offline_redownload">Download again (damaged file)</string>
+    <string name="offline_damaged">This downloaded file seems damaged (interrupted download). Use "Download again" on its page.</string>
+    <string name="offline_off">Off</string>
+    <string name="offline_local_file">Local file (offline)</string>
+    <string name="offline_speed">Speed %1$s</string>
+    <string name="offline_fit">Picture: fit to screen</string>
+    <string name="offline_zoom">Picture: fill screen (zoom)</string>
+    <string name="theme_liquid_glass">Liquid Glass</string>
 </resources>

@@ -40,8 +40,13 @@ class OfflineDownloadService : Service() {
             worker = Thread({
                 val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
                 val wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "openemby:offline")
+                // Fork: keep Wi-Fi awake too while the screen is locked
+                val wm = applicationContext.getSystemService(Context.WIFI_SERVICE) as android.net.wifi.WifiManager
+                @Suppress("DEPRECATION")
+                val wifi = wm.createWifiLock(android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF, "openemby:offline")
                 try {
                     wl.acquire(6 * 60 * 60 * 1000L)
+                    runCatching { wifi.acquire() }
                     OfflineDownloads.runQueue(applicationContext) { item ->
                         val now = System.currentTimeMillis()
                         if (now - lastNotify > 1500) {
@@ -51,6 +56,7 @@ class OfflineDownloadService : Service() {
                     }
                 } finally {
                     if (wl.isHeld) wl.release()
+                    if (wifi.isHeld) runCatching { wifi.release() }
                     stopForeground(STOP_FOREGROUND_REMOVE)
                     stopSelf()
                 }

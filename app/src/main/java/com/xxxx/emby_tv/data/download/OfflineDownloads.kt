@@ -241,6 +241,18 @@ object OfflineDownloads {
         startService(context)
     }
 
+    /** Fork: delete the local copy and download it again (e.g. file damaged by an interrupted download). */
+    fun redownload(context: Context, id: String) {
+        val item = get(id) ?: return
+        if (currentId == id) currentCall?.cancel()
+        item.filePath?.let { File(it).delete() }
+        File(mediaDir(context), "$id.part").delete()
+        update(context, id) {
+            it.copy(status = OfflineItem.STATUS_QUEUED, filePath = null, downloadedBytes = 0, error = null)
+        }
+        startService(context)
+    }
+
     fun remove(context: Context, id: String) {
         val item = get(id)
         if (currentId == id) currentCall?.cancel()
@@ -376,6 +388,8 @@ object OfflineDownloads {
             val target = File(dir, "$id.$container")
             val url = "$serverUrl/emby/Videos/$id/stream.$container?Static=true&MediaSourceId=$sourceId&api_key=$apiKey" +
                 "&DeviceId=${session.deviceId}"
+            // Fork: size announced by Emby, used to check the file is really complete
+            val expected = source?.size?.takeIf { it > 0 } ?: 0L
             var attempt = 0
             while (true) {
                 if (get(id)?.status != OfflineItem.STATUS_DOWNLOADING) return // paused or removed
@@ -388,7 +402,14 @@ object OfflineDownloads {
                     val call = client.newCall(req)
                     currentCall = call
                     call.execute().use { r ->
-                        if (r.code == 416 && already > 0) return@use
+                        if (r.code == 416 && already > 0) {
+                            // Server says we are past the end: only OK if the size matches
+                            if (expected > 0 && already != expected) {
+                                part.delete()
+                                throw java.io.IOException("size mismatch ($already/$expected), restarting")
+                            }
+                            return@use
+                        }
                         if (!r.isSuccessful) throw java.io.IOException("HTTP ${r.code}")
                         val append = r.code == 206 && already > 0
                         val body = r.body ?: throw java.io.IOException("empty response")
@@ -416,13 +437,16 @@ object OfflineDownloads {
                         if (total > 0 && part.length() < total) {
                             throw java.io.IOException("connection closed at ${part.length()}/$total bytes")
                         }
+                        if (expected > 0 && part.length() < expected) {
+                            throw java.io.IOException("incomplete: ${part.length()}/$expected bytes")
+                        }
                     }
                     break
                 } catch (e: Exception) {
                     if (get(id) == null) { part.delete(); return } // removed while downloading
                     if (get(id)?.status != OfflineItem.STATUS_DOWNLOADING) return
                     Log.w(TAG, "download attempt $attempt failed", e)
-                    if (attempt >= 10) throw e
+                    if (attempt >= 30) throw e
                     update(context, id) { it.copy(error = "${e.javaClass.simpleName}: ${e.message}".take(160)) }
                     get(id)?.let(onProgress)
                     Thread.sleep(minOf(5_000L * attempt, 60_000L))

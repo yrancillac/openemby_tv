@@ -19,6 +19,40 @@ fun BuildGradientBackground(
     content: @Composable () -> Unit
 ) {
 
+    if (themeColor.id == com.xxxx.emby_tv.ui.theme.LIQUID_GLASS_ID) {
+        // Fork: Liquid Glass background: deep violet -> purple -> pink -> coral, with soft light blobs
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.linearGradient(
+                        0.0f to Color(0xFF1E1240),
+                        0.45f to Color(0xFF5A2A8C),
+                        0.75f to Color(0xFFB0478F),
+                        1.0f to Color(0xFFEE8A72),
+                        start = Offset.Zero,
+                        end = Offset.Infinite
+                    )
+                )
+                .background(
+                    Brush.radialGradient(
+                        listOf(Color(0x55FF9AD5), Color.Transparent),
+                        center = Offset(1500f, 150f),
+                        radius = 900f
+                    )
+                )
+                .background(
+                    Brush.radialGradient(
+                        listOf(Color(0x447B8CFF), Color.Transparent),
+                        center = Offset(150f, 900f),
+                        radius = 1000f
+                    )
+                )
+        ) {
+            content()
+        }
+        return
+    }
     Box(
         modifier = Modifier
             .fillMaxSize()

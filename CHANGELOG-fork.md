@@ -1,3 +1,12 @@
+OpenEmby YaYa 2.0.30-yaya.16
+
+- Downloads are checked against the size announced by the server before being marked complete, and Wi-Fi stays awake while the screen is locked: no more damaged files after an interrupted download. New "Download again" action for a damaged copy.
+- Downloads screen: same cards and grid as the online library; long press on a series opens group actions (play next episode, open, pause / resume all, delete all episodes).
+- Online browsing: a "downloaded" badge on items (and series) available offline.
+- Movies, Series…: the filter next to the sort is remembered for each library.
+- Offline player: same controls as the online player (play/stop, -10 s / +30 s, previous / next downloaded episode) with panels for audio, subtitles, episodes, speed, picture fit/zoom and file info.
+- New "Liquid Glass" theme (Settings > Theme): soft violet-pink-coral gradient with translucent glass cards and panels.
+
 OpenEmby YaYa 2.0.30-yaya.15
 
 - Updates on old Android (6.x, e.g. projectors): the app now carries up-to-date root certificates, so downloading a new version from GitHub no longer fails with "Trust anchor for certification path not found".

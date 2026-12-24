@@ -464,4 +464,17 @@
     <string name="offline_all">全部下载</string>
     <string name="offline_resume_at">从 %1$s 继续</string>
     <string name="offline_from_start">从头播放</string>
+    <string name="offline_open_series">打开剧集</string>
+    <string name="offline_pause_all">全部暂停</string>
+    <string name="offline_resume_all">全部继续</string>
+    <string name="offline_delete_series">删除全部剧集</string>
+    <string name="offline_delete_series_confirm">再按一次删除全部</string>
+    <string name="offline_redownload">重新下载（文件损坏）</string>
+    <string name="offline_damaged">该下载文件似乎已损坏，请在详情中重新下载。</string>
+    <string name="offline_off">关闭</string>
+    <string name="offline_local_file">本地文件（离线）</string>
+    <string name="offline_speed">速度 %1$s</string>
+    <string name="offline_fit">画面：适应屏幕</string>
+    <string name="offline_zoom">画面：填满屏幕</string>
+    <string name="theme_liquid_glass">液态玻璃</string>
 </resources>

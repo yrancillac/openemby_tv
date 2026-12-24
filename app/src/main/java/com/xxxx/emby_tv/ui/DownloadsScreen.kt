@@ -103,6 +103,7 @@ fun DownloadsScreen(onPlay: (String) -> Unit) {
 
     var openSeries by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedId by remember { mutableStateOf<String?>(null) }
+    var selectedSeries by remember { mutableStateOf<String?>(null) }
     BackHandler(enabled = openSeries != null) { openSeries = null }
 
     val firstFocus = remember { FocusRequester() }
@@ -152,12 +153,13 @@ fun DownloadsScreen(onPlay: (String) -> Unit) {
             Text(stringResource(R.string.offline_empty), fontSize = 18.sp, color = Color.White.copy(alpha = 0.8f))
         } else {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                val minCell = if (isTv) 150.dp else 110.dp
-                val cols = maxOf(2, (maxWidth / minCell).toInt())
+                // Fork: same grid as the online library (6 posters per row on TV, halved in portrait)
+                val cols = com.xxxx.emby_tv.ui.adaptiveColumns(6)
+                val minCell = (maxWidth - 22.dp * (cols - 1)) / cols
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(cols),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(22.dp),
+                    verticalArrangement = Arrangement.spacedBy(22.dp),
                     contentPadding = PaddingValues(bottom = 40.dp)
                 ) {
                     if (openSeries == null) {
@@ -195,8 +197,9 @@ fun DownloadsScreen(onPlay: (String) -> Unit) {
                                     modifier = focus,
                                     badge = group.count { !it.played }.takeIf { it > 0 }?.toString(),
                                     downloading = group.count { it.status != OfflineItem.STATUS_DONE },
+                                    asSeries = true,
                                     onClick = { openSeries = first.seriesId },
-                                    onLongClick = { openSeries = first.seriesId }
+                                    onLongClick = { selectedSeries = first.seriesId }
                                 )
                             } else {
                                 PosterCard(
@@ -235,6 +238,18 @@ fun DownloadsScreen(onPlay: (String) -> Unit) {
         }
     }
 
+    val seriesGroup = selectedSeries?.let { sid -> items.filter { it.seriesId == sid } }.orEmpty()
+    if (selectedSeries != null && seriesGroup.isNotEmpty()) {
+        SeriesGroupDialog(
+            episodes = seriesGroup,
+            onDismiss = { selectedSeries = null },
+            onOpen = { openSeries = selectedSeries; selectedSeries = null },
+            onPlay = { id -> selectedSeries = null; onPlay(id) }
+        )
+    } else if (selectedSeries != null) {
+        LaunchedEffect(Unit) { selectedSeries = null }
+    }
+
     val selected = selectedId?.let { id -> all.firstOrNull { it.id == id } }
     if (selected != null) {
         OfflineItemDialog(
@@ -269,70 +284,45 @@ private fun PosterCard(
     modifier: Modifier = Modifier,
     badge: String? = null,
     downloading: Int = 0,
+    asSeries: Boolean = false,
     onClick: () -> Unit,
     onLongClick: () -> Unit
 ) {
-    Column(modifier = modifier) {
-        Surface(
-            onClick = onClick,
-            onLongClick = onLongClick,
-            modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f),
-            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
-            scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
-            colors = ClickableSurfaceDefaults.colors(containerColor = Color(0xFF2D2D2D), focusedContainerColor = Color(0xFF2D2D2D)),
-            border = ClickableSurfaceDefaults.border(
-                focusedBorder = androidx.tv.material3.Border(androidx.compose.foundation.BorderStroke(3.dp, Color.White))
+    // Fork: same card as the online library (BuildItem), fed with the local poster
+    val base = if (asSeries) {
+        com.xxxx.emby_tv.data.model.BaseItemDto(
+            id = item.seriesId,
+            name = item.seriesName ?: item.name,
+            type = "Series",
+            productionYear = item.year,
+            userData = com.xxxx.emby_tv.data.model.UserDataDto(
+                unplayedItemCount = badge?.toIntOrNull() ?: 0,
+                played = badge == null
             )
-        ) {
-            val poster = item.posterPath?.let { File(it) }?.takeIf { it.exists() }
-            if (poster != null) {
-                AsyncImage(model = poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            } else {
-                Icon(Icons.Default.Movie, null, tint = Color.Gray, modifier = Modifier.align(Alignment.Center).size(40.dp))
-            }
-            // top-right: unwatched count / watched check
-            if (badge != null) {
-                Box(
-                    modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).background(Accent, CircleShape).padding(horizontal = 8.dp, vertical = 2.dp)
-                ) { Text(badge, fontSize = 12.sp, color = Color.Black, fontWeight = FontWeight.Bold) }
-            } else if (item.played && downloading == 0) {
-                Box(
-                    modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(22.dp).background(Accent, CircleShape),
-                    contentAlignment = Alignment.Center
-                ) { Icon(Icons.Default.Check, null, tint = Color.Black, modifier = Modifier.size(16.dp)) }
-            }
-            // download state
-            val state = when {
-                downloading > 0 -> "↓ $downloading"
-                item.status == OfflineItem.STATUS_DOWNLOADING -> "↓ ${item.progressPercent}%"
-                item.status == OfflineItem.STATUS_QUEUED -> stringResource(R.string.offline_queued)
-                item.status == OfflineItem.STATUS_PAUSED -> stringResource(R.string.offline_paused) + " ${item.progressPercent}%"
-                item.status == OfflineItem.STATUS_FAILED -> stringResource(R.string.offline_failed)
-                else -> null
-            }
-            if (state != null) {
-                Box(
-                    modifier = Modifier.align(Alignment.TopStart).padding(6.dp)
-                        .background(Color.Black.copy(alpha = 0.7f), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp)
-                ) {
-                    Text(state, fontSize = 11.sp, color = if (item.status == OfflineItem.STATUS_FAILED && downloading == 0) Color(0xFFFF8A80) else Color.White)
-                }
-            }
-            // bottom: watched progress (or download progress)
-            val frac = if (downloading == 0 && item.status != OfflineItem.STATUS_DONE) item.progressPercent / 100f
-                       else if (badge == null && downloading == 0) item.watchedFraction() else 0f
-            if (frac > 0f) {
-                Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(4.dp).background(Color.Black.copy(alpha = 0.5f))) {
-                    Box(modifier = Modifier.fillMaxWidth(frac).fillMaxHeight().background(if (item.status == OfflineItem.STATUS_DONE) Accent else Color.White))
-                }
-            }
-        }
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(title, fontSize = 14.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Medium)
-        if (subtitle.isNotEmpty()) {
-            Text(subtitle, fontSize = 12.sp, color = Color.White.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
+        )
+    } else OfflineDownloads.toBaseItem(item)
+    val status = when {
+        downloading > 0 -> "↓ $downloading"
+        item.status == OfflineItem.STATUS_DOWNLOADING -> "↓ ${item.progressPercent}%"
+        item.status == OfflineItem.STATUS_QUEUED -> stringResource(R.string.offline_queued)
+        item.status == OfflineItem.STATUS_PAUSED -> stringResource(R.string.offline_paused) + " ${item.progressPercent}%"
+        item.status == OfflineItem.STATUS_FAILED -> stringResource(R.string.offline_failed)
+        else -> null
     }
+    val poster = item.posterPath?.let { File(it) }?.takeIf { it.exists() }
+    com.xxxx.emby_tv.ui.components.BuildItem(
+        item = base,
+        imgWidth = 200.dp,
+        aspectRatio = 0.666f,
+        modifier = modifier.fillMaxWidth(),
+        isMyLibrary = false,
+        serverUrl = "",
+        accountName = status,
+        onItemClick = onClick,
+        onLongClick = onLongClick,
+        imageOverride = poster ?: "about:blank",
+        showOfflineBadge = false,
+    )
 }
 
 /** Fork: offline item page/menu, like the online one: resume, play from start, download control, delete. */
@@ -349,7 +339,7 @@ private fun OfflineItemDialog(item: OfflineItem, onDismiss: () -> Unit, onPlay: 
             androidx.tv.material3.Surface(
                 modifier = Modifier.blockTaps().padding(16.dp).width(560.dp).heightIn(max = 560.dp),
                 shape = RoundedCornerShape(20.dp),
-                colors = SurfaceDefaults.colors(containerColor = Color(0xFF1C1C1C), contentColor = Color.White)
+                colors = SurfaceDefaults.colors(containerColor = com.xxxx.emby_tv.ui.theme.panelColor(Color(0xFF1C1C1C)), contentColor = Color.White)
             ) {
                 Column(modifier = Modifier.padding(20.dp).verticalScroll(rememberScrollState())) {
                     Row {
@@ -416,9 +406,90 @@ private fun OfflineItemDialog(item: OfflineItem, onDismiss: () -> Unit, onPlay: 
                                 ActionButton(Icons.Default.Refresh, stringResource(R.string.offline_retry), Modifier.focusRequester(focus)) { OfflineDownloads.resume(context, item.id) }
                         }
                     }
+                    if (item.status == OfflineItem.STATUS_DONE) {
+                        ActionButton(Icons.Default.Refresh, stringResource(R.string.offline_redownload)) {
+                            OfflineDownloads.redownload(context, item.id)
+                            onDismiss()
+                        }
+                    }
                     ActionButton(Icons.Default.Delete, stringResource(R.string.offline_delete_short), danger = true) {
                         OfflineDownloads.remove(context, item.id)
                         onDismiss()
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Fork: long press on a series in the downloads: actions for all its episodes. */
+@Composable
+private fun SeriesGroupDialog(
+    episodes: List<OfflineItem>,
+    onDismiss: () -> Unit,
+    onOpen: () -> Unit,
+    onPlay: (String) -> Unit
+) {
+    val context = LocalContext.current
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    val first = episodes.first()
+    val sorted = episodes.sortedWith(compareBy<OfflineItem>({ it.seasonNumber ?: 0 }, { it.episodeNumber ?: 0 }))
+    val ready = sorted.filter { it.status == OfflineItem.STATUS_DONE }
+    // next episode: one in progress, else the first not watched
+    val next = ready.firstOrNull { it.positionMs > 0 && !it.played } ?: ready.firstOrNull { !it.played }
+    val active = episodes.filter { it.status == OfflineItem.STATUS_DOWNLOADING || it.status == OfflineItem.STATUS_QUEUED }
+    val stopped = episodes.filter { it.status == OfflineItem.STATUS_PAUSED || it.status == OfflineItem.STATUS_FAILED }
+    var confirmDelete by remember { mutableStateOf(false) }
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(
+            modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)).dismissOnOutsideTap(onDismiss),
+            contentAlignment = Alignment.Center
+        ) {
+            androidx.tv.material3.Surface(
+                modifier = Modifier.blockTaps().padding(16.dp).width(480.dp),
+                shape = RoundedCornerShape(20.dp),
+                colors = SurfaceDefaults.colors(containerColor = com.xxxx.emby_tv.ui.theme.panelColor(Color(0xFF1C1C1C)), contentColor = Color.White)
+            ) {
+                Column(modifier = Modifier.padding(20.dp).verticalScroll(rememberScrollState())) {
+                    Text(first.seriesName ?: first.name, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 2)
+                    val total = episodes.sumOf { it.totalBytes }
+                    Text(
+                        stringResource(R.string.offline_episodes, episodes.size) +
+                            (if (total > 0) " · " + Formatter.formatFileSize(context, total) else ""),
+                        fontSize = 13.sp, color = Color.White.copy(alpha = 0.6f)
+                    )
+                    Spacer(modifier = Modifier.height(14.dp))
+                    if (next != null) {
+                        val label = (episodeLabel(next)?.let { "$it · " } ?: "") +
+                            if (next.positionMs > 0) stringResource(R.string.offline_resume_at, formatMs(next.positionMs))
+                            else stringResource(R.string.offline_play)
+                        ActionButton(Icons.Default.PlayArrow, label, Modifier.focusRequester(focus)) { onPlay(next.id) }
+                    }
+                    ActionButton(
+                        Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.offline_open_series),
+                        if (next == null) Modifier.focusRequester(focus) else Modifier
+                    ) { onOpen() }
+                    if (active.isNotEmpty()) {
+                        ActionButton(Icons.Default.Pause, stringResource(R.string.offline_pause_all)) {
+                            active.forEach { OfflineDownloads.pause(context, it.id) }
+                        }
+                    }
+                    if (stopped.isNotEmpty()) {
+                        ActionButton(Icons.Default.Refresh, stringResource(R.string.offline_resume_all)) {
+                            stopped.forEach { OfflineDownloads.resume(context, it.id) }
+                        }
+                    }
+                    ActionButton(
+                        Icons.Default.Delete,
+                        if (confirmDelete) stringResource(R.string.offline_delete_series_confirm) else stringResource(R.string.offline_delete_series),
+                        danger = true
+                    ) {
+                        if (!confirmDelete) confirmDelete = true
+                        else {
+                            episodes.forEach { OfflineDownloads.remove(context, it.id) }
+                            onDismiss()
+                        }
                     }
                 }
             }

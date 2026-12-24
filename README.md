@@ -36,7 +36,9 @@ This list grows with each release. Details per version: [CHANGELOG-fork.md](CHAN
 - **Automatic server conversion** when a file can't be read directly by the device (e.g. unusual MKV files).
 - **Crash report** shown on the next start after an unexpected close, with a Copy button.
 - **Stop button** in the player bar (Favorite removed from it).
-- **Offline library** laid out like the online one, with Continue watching and Resume / Play from start.
+- **Offline library** laid out like the online one, with Continue watching, Resume / Play from start, series group actions and a full offline player.
+- **Downloaded badge** on items available offline; **library filters remembered**.
+- **Liquid Glass theme** (soft gradient, translucent glass cards).
 - **Playback errors are shown** on screen and in Playback info (error code, cause and stream address) instead of failing silently.
 
 ### Player controls

@@ -21,6 +21,17 @@ object ThemeColorManager {
     
     @Composable
     fun getThemeColors(context: Context) = listOf(
+        // Fork: Liquid Glass (soft gradient like the user's Home Assistant dashboard)
+        ThemeColor(
+            id = com.xxxx.emby_tv.ui.theme.LIQUID_GLASS_ID,
+            name = context.getString(com.xxxx.emby_tv.R.string.theme_liquid_glass),
+            primary = Color(0xFFB04BC8),
+            primaryLight = Color(0xFFE27BC0),
+            primaryDark = Color(0xFF241446),
+            secondary = Color(0xFFF08A7E),
+            secondaryLight = Color(0xFFF7A58C),
+            secondaryDark = Color(0xFF6B2F8F)
+        ),
         ThemeColor(
             id = "rose",
             name = context.getString(com.xxxx.emby_tv.R.string.theme_color_rose),

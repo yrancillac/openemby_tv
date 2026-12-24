@@ -354,7 +354,7 @@ private fun DeleteConfirmDialog(
                 shape = RoundedCornerShape(20.dp),
                 border = Border(BorderStroke(1.dp, Color.White.copy(alpha = 0.15f))),
                 colors = SurfaceDefaults.colors(
-                    containerColor = Color(0xFF1C1C1C),
+                    containerColor = com.xxxx.emby_tv.ui.theme.panelColor(Color(0xFF1C1C1C)),
                     contentColor = Color.White
                 )
             ) {
