@@ -1,3 +1,7 @@
+OpenEmby YaYa 2.0.30-yaya.17
+
+- Liquid Glass theme now applies everywhere: main menu, item pages and menus (online and offline), player menus, sort, account, login and error dialogs, top bar, settings lists and the theme picker.
+
 OpenEmby YaYa 2.0.30-yaya.16
 
 - Downloads are checked against the size announced by the server before being marked complete, and Wi-Fi stays awake while the screen is locked: no more damaged files after an interrupted download. New "Download again" action for a damaged copy.

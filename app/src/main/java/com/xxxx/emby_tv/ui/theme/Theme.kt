@@ -47,6 +47,9 @@ fun Emby_tvTheme(
 
     )
 
+    val glass = themeColor.id == com.xxxx.emby_tv.ui.theme.LIQUID_GLASS_ID
+    if (com.xxxx.emby_tv.ui.theme.GlassMode.enabled != glass) com.xxxx.emby_tv.ui.theme.GlassMode.enabled = glass
+
     val embyTvColorScheme = darkColorScheme(
         // 【核心】焦点状态：使用纯白，产生最高亮度对比
         primary = Color(0xFFFFFFFF),
@@ -61,7 +64,7 @@ fun Emby_tvTheme(
         onSecondary = Color.White,
 
         // 【底座】卡片背景：必须是半透明黑，用来压住彩色背景，防止文字看不清
-        surfaceVariant = Color.Black.copy(alpha = 0.4f),
+        surfaceVariant = if (glass) Color.White.copy(alpha = 0.12f) else Color.Black.copy(alpha = 0.4f),
         onSurfaceVariant = Color(0xFFD1D1D1),
 
         // 2. 【当前值/选中态】增加这两个变量：在彩色背景上形成反差
@@ -72,13 +75,13 @@ fun Emby_tvTheme(
         background = Color.Transparent,
         onBackground = Color.White,
 
-        surface = Color.Black.copy(alpha = 0.4f),
+        surface = if (glass) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.4f),
         onSurface = Color.White
     )
 
     MaterialTheme(colorScheme = embyTvColorScheme) {
         androidx.compose.runtime.CompositionLocalProvider(
-            com.xxxx.emby_tv.ui.theme.LocalGlass provides (themeColor.id == com.xxxx.emby_tv.ui.theme.LIQUID_GLASS_ID),
+            com.xxxx.emby_tv.ui.theme.LocalGlass provides glass,
             content = content
         )
     }

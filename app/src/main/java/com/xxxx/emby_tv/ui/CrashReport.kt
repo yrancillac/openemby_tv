@@ -52,7 +52,7 @@ fun CrashReportDialog() {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Color(0xFF1B1B22), RoundedCornerShape(16.dp))
+                .background(com.xxxx.emby_tv.ui.theme.panelColor(Color(0xFF1B1B22)), RoundedCornerShape(16.dp))
                 .padding(20.dp)
         ) {
             Column {

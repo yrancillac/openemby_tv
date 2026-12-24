@@ -683,7 +683,7 @@ private fun ServerPickerDialog(
             shape = RoundedCornerShape(24.dp),
             border = Border(BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))),
             colors = SurfaceDefaults.colors(
-                containerColor = Color(0xFF161616).copy(alpha = 0.95f),
+                containerColor = com.xxxx.emby_tv.ui.theme.panelColor(Color(0xFF161616).copy(alpha = 0.95f)),
                 contentColor = Color.White
             )
         ) {

@@ -511,7 +511,7 @@ private fun ActionButton(
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.02f),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = Color.White.copy(alpha = 0.08f),
+            containerColor = Color.White.copy(alpha = if (com.xxxx.emby_tv.ui.theme.GlassMode.enabled) 0.14f else 0.08f),
             contentColor = if (danger) Color(0xFFFF8A80) else Color.White,
             focusedContainerColor = Color.White,
             focusedContentColor = if (danger) Color(0xFFD32F2F) else Color.Black

@@ -81,7 +81,7 @@ fun BuildItem(
         it.status == com.xxxx.emby_tv.data.download.OfflineItem.STATUS_DONE &&
             (it.id == item.id || it.seriesId == item.id)
     }
-    val glass = com.xxxx.emby_tv.ui.theme.LocalGlass.current
+    val glass = com.xxxx.emby_tv.ui.theme.GlassMode.enabled
     val primaryColor = MaterialTheme.colorScheme.secondary
     val isSeries = item.isSeries
     val userData = item.userData

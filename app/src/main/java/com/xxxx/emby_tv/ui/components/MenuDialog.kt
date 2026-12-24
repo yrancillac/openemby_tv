@@ -211,8 +211,8 @@ fun MenuListItem(
         scale = ListItemDefaults.scale(focusedScale = 1.05f),
         shape = ListItemDefaults.shape(RoundedCornerShape(12.dp)),
         colors = ListItemDefaults.colors(
-            containerColor = Color.White.copy(alpha = 0.05f),
-            contentColor = Color.White.copy(alpha = 0.8f),
+            containerColor = Color.White.copy(alpha = if (com.xxxx.emby_tv.ui.theme.GlassMode.enabled) 0.12f else 0.05f),
+            contentColor = Color.White.copy(alpha = if (com.xxxx.emby_tv.ui.theme.GlassMode.enabled) 0.95f else 0.8f),
             focusedContainerColor = primaryColor, // 聚焦时使用当前选中的主题色！
             focusedContentColor = Color.White
         ),
@@ -245,7 +245,8 @@ fun ThemeSelectionDialog(
                 .fillMaxSize()
                 .background(
                     Brush.radialGradient(
-                        colors = listOf(Color(0xFF2B2B2B), Color(0xFF0A0A0A)),
+                        colors = if (com.xxxx.emby_tv.ui.theme.GlassMode.enabled) listOf(Color(0xFF5A2A8C), Color(0xFF1E1240))
+                                 else listOf(Color(0xFF2B2B2B), Color(0xFF0A0A0A)),
                         center = Offset(0.5f, 0.5f)
                     )
                 )

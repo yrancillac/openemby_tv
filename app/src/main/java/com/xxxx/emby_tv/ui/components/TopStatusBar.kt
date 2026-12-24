@@ -61,7 +61,7 @@ fun TopStatusBar(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color.Black.copy(alpha = 0.7f))
+            .background(com.xxxx.emby_tv.ui.theme.barColor(Color.Black.copy(alpha = 0.7f)))
             .padding(horizontal = 12.dp, vertical = 4.dp)
     ) {
         Row(

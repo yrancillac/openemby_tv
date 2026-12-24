@@ -148,7 +148,7 @@ fun PlaybackSettingsScreen(
                 .heightIn(min = 400.dp, max = 620.dp),
             shape = RoundedCornerShape(24.dp),
             colors = androidx.tv.material3.SurfaceDefaults.colors(
-                containerColor = Color(0xFF161616).copy(alpha = 0.6f)
+                containerColor = com.xxxx.emby_tv.ui.theme.panelColor(Color(0xFF161616).copy(alpha = 0.6f))
             )
         ) {
             Column(
