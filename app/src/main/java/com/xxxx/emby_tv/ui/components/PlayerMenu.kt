@@ -1,6 +1,7 @@
 package com.xxxx.emby_tv.ui.components
 
 
+import com.xxxx.emby_tv.ui.theme.glassFill
 import androidx.compose.foundation.horizontalScroll
 import com.xxxx.emby_tv.ui.touch.blockTaps
 import com.xxxx.emby_tv.ui.touch.dismissOnOutsideTap
@@ -245,9 +246,7 @@ fun PlayerMenu(
                                 shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(50)),
                                 colors = ClickableSurfaceDefaults.colors(
                                     containerColor = if (isSelected && touch) TvMaterialTheme.colorScheme.secondary
-                                    else if (isSelected) TvMaterialTheme.colorScheme.surfaceVariant.copy(
-                                        alpha = 0.5f
-                                    ) else Color.Transparent,
+                                    else if (isSelected) glassFill(TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), 0.22f) else Color.Transparent,
                                     contentColor = if (isSelected && !touch) TvMaterialTheme.colorScheme.onSurfaceVariant else Color.White,
                                     focusedContainerColor = TvMaterialTheme.colorScheme.secondary,
                                     focusedContentColor = TvMaterialTheme.colorScheme.onSecondary
@@ -815,7 +814,7 @@ private fun OffsetButton(
         shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(4.dp)),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+            containerColor = glassFill(TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f), 0.12f),
             contentColor = Color.White,
             focusedContainerColor = TvMaterialTheme.colorScheme.secondary,
             focusedContentColor = TvMaterialTheme.colorScheme.onSecondary,
@@ -966,9 +965,7 @@ private fun SubtitleTrackList(
                 colors = ClickableSurfaceDefaults.colors(
                     focusedContainerColor = TvMaterialTheme.colorScheme.secondary,
                     focusedContentColor = TvMaterialTheme.colorScheme.onSecondary,
-                    containerColor = if (isSelected) TvMaterialTheme.colorScheme.surfaceVariant.copy(
-                        alpha = 0.5f
-                    ) else Color.Transparent,
+                    containerColor = if (isSelected) glassFill(TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), 0.22f) else Color.Transparent,
                     contentColor = TvMaterialTheme.colorScheme.onSurface
                 ),
                 scale = ClickableSurfaceDefaults.scale(
@@ -1010,9 +1007,7 @@ private fun SubtitleTrackList(
                 colors = ClickableSurfaceDefaults.colors(
                     focusedContainerColor = TvMaterialTheme.colorScheme.secondary,
                     focusedContentColor = TvMaterialTheme.colorScheme.onSecondary,
-                    containerColor = if (isSelected) TvMaterialTheme.colorScheme.surfaceVariant.copy(
-                        alpha = 0.5f
-                    ) else Color.Transparent,
+                    containerColor = if (isSelected) glassFill(TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), 0.22f) else Color.Transparent,
                     contentColor = TvMaterialTheme.colorScheme.onSurface
                 ),
                 scale = ClickableSurfaceDefaults.scale(
@@ -1054,7 +1049,7 @@ private fun OnlineSubtitleEntryRow(
         onClick = onClick,
         shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(8.dp)),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+            containerColor = glassFill(TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f), 0.12f),
             contentColor = Color.White,
             focusedContainerColor = TvMaterialTheme.colorScheme.secondary,
             focusedContentColor = TvMaterialTheme.colorScheme.onSecondary
@@ -1644,7 +1639,7 @@ private fun OnlineSubtitleSearchPanel(
                             onClick = { showOsKeyConfig = true },
                             shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(8.dp)),
                             colors = ClickableSurfaceDefaults.colors(
-                                containerColor = TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                containerColor = glassFill(TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), 0.22f),
                                 contentColor = Color.White,
                                 focusedContainerColor = TvMaterialTheme.colorScheme.secondary,
                                 focusedContentColor = TvMaterialTheme.colorScheme.onSecondary
@@ -1669,7 +1664,7 @@ private fun OnlineSubtitleSearchPanel(
                     onClick = { showOsKeyConfig = true },
                     shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(8.dp)),
                     colors = ClickableSurfaceDefaults.colors(
-                        containerColor = TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                        containerColor = glassFill(TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f), 0.12f),
                         contentColor = Color.White,
                         focusedContainerColor = TvMaterialTheme.colorScheme.secondary,
                         focusedContentColor = TvMaterialTheme.colorScheme.onSecondary
@@ -1707,7 +1702,7 @@ private fun OnlineSubtitleSearchPanel(
                     onClick = { showLanguageDialog = true },
                     shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(8.dp)),
                     colors = ClickableSurfaceDefaults.colors(
-                        containerColor = TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+                        containerColor = glassFill(TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f), 0.12f),
                         contentColor = Color.White,
                         focusedContainerColor = TvMaterialTheme.colorScheme.secondary,
                         focusedContentColor = TvMaterialTheme.colorScheme.onSecondary
@@ -1775,7 +1770,7 @@ private fun OnlineSubtitleSearchPanel(
                         onClick = { showKeywordDialog = true },
                         shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(8.dp)),
                         colors = ClickableSurfaceDefaults.colors(
-                            containerColor = TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+                            containerColor = glassFill(TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f), 0.12f),
                             contentColor = Color.White,
                             focusedContainerColor = TvMaterialTheme.colorScheme.secondary,
                             focusedContentColor = TvMaterialTheme.colorScheme.onSecondary
@@ -1810,7 +1805,7 @@ private fun OnlineSubtitleSearchPanel(
                         onClick = { if (keywordQrBitmap != null) showKeywordQrDialog = true },
                         shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(8.dp)),
                         colors = ClickableSurfaceDefaults.colors(
-                            containerColor = TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+                            containerColor = glassFill(TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f), 0.12f),
                             contentColor = Color.White,
                             focusedContainerColor = TvMaterialTheme.colorScheme.secondary,
                             focusedContentColor = TvMaterialTheme.colorScheme.onSecondary
@@ -2181,7 +2176,7 @@ private fun LanguageSelectDialog(
                             shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(8.dp)),
                             colors = ClickableSurfaceDefaults.colors(
                                 containerColor = if (isSelected) {
-                                    TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+                                    glassFill(TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f), 0.22f)
                                 } else Color.Transparent,
                                 contentColor = Color.White,
                                 focusedContainerColor = TvMaterialTheme.colorScheme.secondary,
@@ -2337,7 +2332,7 @@ private fun OnlineSourceChip(
         shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(50)),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = if (isSelected) {
-                TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
+                glassFill(TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f), 0.22f)
             } else Color.Transparent,
             contentColor = Color.White,
             focusedContainerColor = TvMaterialTheme.colorScheme.secondary,
@@ -2362,7 +2357,7 @@ private fun SwitchToOnlineHint(onClick: () -> Unit) {
         onClick = onClick,
         shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(8.dp)),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+            containerColor = glassFill(TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f), 0.12f),
             contentColor = TvMaterialTheme.colorScheme.secondary,
             focusedContainerColor = TvMaterialTheme.colorScheme.secondary,
             focusedContentColor = TvMaterialTheme.colorScheme.onSecondary
@@ -2586,7 +2581,7 @@ private fun InlineSubtitleEmptyCard(message: String) {
     Surface(
         shape = RoundedCornerShape(8.dp),
         colors = SurfaceDefaults.colors(
-            containerColor = TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+            containerColor = glassFill(TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f), 0.12f),
             contentColor = Color.White
         )
     ) {
@@ -2840,9 +2835,7 @@ fun AudioTab(tracks: List<MediaStreamDto>, selectedIndex: Int, onSelect: (Int) -
                 colors = ClickableSurfaceDefaults.colors(
                     focusedContainerColor = TvMaterialTheme.colorScheme.secondary,
                     focusedContentColor = TvMaterialTheme.colorScheme.onSecondary,
-                    containerColor = if (isSelected) TvMaterialTheme.colorScheme.surfaceVariant.copy(
-                        alpha = 0.5f
-                    ) else Color.Transparent,
+                    containerColor = if (isSelected) glassFill(TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), 0.22f) else Color.Transparent,
                     contentColor = TvMaterialTheme.colorScheme.onSurface
                 ),
                 scale = ClickableSurfaceDefaults.scale(
@@ -2885,9 +2878,7 @@ fun SpeedTab(currentSpeed: Float, onChange: (Float) -> Unit) {
                 colors = ClickableSurfaceDefaults.colors(
                     focusedContainerColor = TvMaterialTheme.colorScheme.secondary,
                     focusedContentColor = TvMaterialTheme.colorScheme.onSecondary,
-                    containerColor = if (isSelected) TvMaterialTheme.colorScheme.surfaceVariant.copy(
-                        alpha = 0.5f
-                    ) else Color.Transparent,
+                    containerColor = if (isSelected) glassFill(TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), 0.22f) else Color.Transparent,
                     contentColor = TvMaterialTheme.colorScheme.onSurface
                 ),
                 scale = ClickableSurfaceDefaults.scale(
@@ -2944,9 +2935,7 @@ fun PlaybackCorrectionTab(current: Int, onChange: (Int) -> Unit) {
                 colors = ClickableSurfaceDefaults.colors(
                     focusedContainerColor = TvMaterialTheme.colorScheme.secondary,
                     focusedContentColor = TvMaterialTheme.colorScheme.onSecondary,
-                    containerColor = if (isSelected) TvMaterialTheme.colorScheme.surfaceVariant.copy(
-                        alpha = 0.5f
-                    ) else Color.Transparent,
+                    containerColor = if (isSelected) glassFill(TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), 0.22f) else Color.Transparent,
                     contentColor = TvMaterialTheme.colorScheme.onSurface
                 ),
                 scale = ClickableSurfaceDefaults.scale(
@@ -2998,9 +2987,7 @@ fun PlayModeTab(current: Int, onChange: (Int) -> Unit, isSeries: Boolean = true)
                 colors = ClickableSurfaceDefaults.colors(
                     focusedContainerColor = TvMaterialTheme.colorScheme.secondary,
                     focusedContentColor = TvMaterialTheme.colorScheme.onSecondary,
-                    containerColor = if (isSelected) TvMaterialTheme.colorScheme.surfaceVariant.copy(
-                        alpha = 0.5f
-                    ) else Color.Transparent,
+                    containerColor = if (isSelected) glassFill(TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), 0.22f) else Color.Transparent,
                     contentColor = TvMaterialTheme.colorScheme.onSurface
                 ),
                 scale = ClickableSurfaceDefaults.scale(
@@ -3153,9 +3140,7 @@ private fun MarkerOptionRow(
         colors = ClickableSurfaceDefaults.colors(
             focusedContainerColor = TvMaterialTheme.colorScheme.secondary,
             focusedContentColor = TvMaterialTheme.colorScheme.onSecondary,
-            containerColor = if (isSelected) TvMaterialTheme.colorScheme.surfaceVariant.copy(
-                alpha = 0.5f
-            ) else Color.Transparent,
+            containerColor = if (isSelected) glassFill(TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), 0.22f) else Color.Transparent,
             contentColor = TvMaterialTheme.colorScheme.onSurface
         ),
         scale = ClickableSurfaceDefaults.scale(
@@ -3229,9 +3214,7 @@ fun VersionTab(
                 colors = ClickableSurfaceDefaults.colors(
                     focusedContainerColor = TvMaterialTheme.colorScheme.secondary,
                     focusedContentColor = TvMaterialTheme.colorScheme.onSecondary,
-                    containerColor = if (isSelected) TvMaterialTheme.colorScheme.surfaceVariant.copy(
-                        alpha = 0.5f
-                    ) else Color.Transparent,
+                    containerColor = if (isSelected) glassFill(TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), 0.22f) else Color.Transparent,
                     contentColor = TvMaterialTheme.colorScheme.onSurface
                 ),
                 scale = ClickableSurfaceDefaults.scale(

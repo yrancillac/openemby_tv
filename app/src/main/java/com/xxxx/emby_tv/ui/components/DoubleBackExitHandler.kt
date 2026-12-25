@@ -68,7 +68,7 @@ fun DoubleBackExitHandler(enabled: Boolean) {
         ) {
             Box(
                 modifier = Modifier
-                    .background(Color.Black.copy(alpha = 0.75f), RoundedCornerShape(20.dp))
+                    .background(com.xxxx.emby_tv.ui.theme.panelColor(Color.Black.copy(alpha = 0.75f)), RoundedCornerShape(20.dp))
                     .padding(horizontal = 24.dp, vertical = 10.dp)
             ) {
                 Text(

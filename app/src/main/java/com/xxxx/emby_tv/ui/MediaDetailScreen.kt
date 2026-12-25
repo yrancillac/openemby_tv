@@ -1,5 +1,10 @@
 package com.xxxx.emby_tv.ui
 
+import com.xxxx.emby_tv.ui.touch.glassButtonColors
+import com.xxxx.emby_tv.ui.theme.GlassMode
+import com.xxxx.emby_tv.ui.theme.glassFocusText
+import com.xxxx.emby_tv.ui.theme.glassFocusFill
+import com.xxxx.emby_tv.ui.theme.glassFill
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -160,7 +165,7 @@ fun MediaDetailScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black)
+                .background(if (GlassMode.enabled) Color.Transparent else Color.Black)
         ) {
             // 1. Backdrop Layer
             if (finalBackdropUrl.isNotEmpty()) {
@@ -173,7 +178,8 @@ fun MediaDetailScreen(
                 )
             }
 
-            // 2. Gradient Overlay (Scrim)
+            // 2. Gradient Overlay (Scrim); Fork: violet in Liquid Glass so the theme shows through
+            val scrim = if (GlassMode.enabled) Color(0xFF1E1240) else Color.Black
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -181,9 +187,9 @@ fun MediaDetailScreen(
                         brush = Brush.verticalGradient(
                             colors = listOf(
                                 Color.Transparent,
-                                Color.Black.copy(alpha = 0.6f),
-                                Color.Black.copy(alpha = 0.9f),
-                                Color.Black
+                                scrim.copy(alpha = if (GlassMode.enabled) 0.45f else 0.6f),
+                                scrim.copy(alpha = if (GlassMode.enabled) 0.65f else 0.9f),
+                                scrim.copy(alpha = if (GlassMode.enabled) 0.7f else 1f)
                             )
                         )
                     )
@@ -280,10 +286,10 @@ fun MediaDetailScreen(
                             modifier = Modifier
                                 .focusRequester(playButtonFocusRequester)
                                 .padding(top = 8.dp),
-                            colors = ButtonDefaults.colors(
+                            colors = glassButtonColors(ButtonDefaults.colors(
                                 focusedContainerColor = MaterialTheme.colorScheme.secondary,
                                 focusedContentColor = MaterialTheme.colorScheme.onSecondary
-                            )
+                            ))
                         ) {
                             val isResume =
                                 resume != null || ((mediaInfo.userData?.playbackPositionTicks
@@ -302,10 +308,10 @@ fun MediaDetailScreen(
                             Button(
                                 onClick = { downloadOffline(mediaInfo) },
                                 modifier = Modifier.padding(top = 4.dp),
-                                colors = ButtonDefaults.colors(
+                                colors = glassButtonColors(ButtonDefaults.colors(
                                     focusedContainerColor = MaterialTheme.colorScheme.secondary,
                                     focusedContentColor = MaterialTheme.colorScheme.onSecondary
-                                )
+                                ))
                             ) {
                                 Text(
                                     text = stringResource(R.string.offline_download_series),
@@ -485,7 +491,7 @@ fun MediaDetailScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                        .background(glassFill(Color.Black.copy(alpha = 0.5f), 0.10f), RoundedCornerShape(12.dp))
                         .border(1.dp, Color.White.copy(alpha = 0.15f), RoundedCornerShape(12.dp))
                         .padding(20.dp)
                 ) {
@@ -574,7 +580,7 @@ fun MetaRow(label: String, value: String) {
             enabled = true,
             shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(8.dp)),
             colors = ClickableSurfaceDefaults.colors(
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                focusedContainerColor = glassFill(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f), 0.12f),
                 containerColor = Color.Transparent,
                 contentColor = Color.White
             ),
@@ -629,11 +635,11 @@ fun PersonCard(
         scale = ClickableSurfaceDefaults
             .scale(focusedScale = 1.1f),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = Color.Black.copy(alpha = 0.2f),
-            focusedContainerColor = MaterialTheme.colorScheme.primary,
+            containerColor = glassFill(Color.Black.copy(alpha = 0.2f), 0.10f),
+            focusedContainerColor = glassFocusFill(MaterialTheme.colorScheme.primary),
             contentColor = MaterialTheme.colorScheme.onSurface,
             pressedContentColor = MaterialTheme.colorScheme.surface,
-            focusedContentColor = MaterialTheme.colorScheme.onPrimary
+            focusedContentColor = glassFocusText(MaterialTheme.colorScheme.onPrimary)
         ),
         modifier = Modifier.width(imgWidth)
     ) {
@@ -645,7 +651,7 @@ fun PersonCard(
                     .fillMaxWidth()
                     .aspectRatio(aspectRatio)
                     .background(
-                        Color(0xFF2D2D2D),
+                        glassFill(Color(0xFF2D2D2D), 0.08f),
                         RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
                     ),
                 contentAlignment = Alignment.Center

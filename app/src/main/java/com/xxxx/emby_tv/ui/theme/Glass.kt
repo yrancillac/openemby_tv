@@ -37,6 +37,23 @@ fun panelColor(default: Color): Color = if (GlassMode.enabled) Glass.panel else 
 @Composable
 fun barColor(default: Color): Color = if (GlassMode.enabled) Color.White.copy(alpha = 0.08f) else default
 
+/** Unfocused fill of a button, row or card: translucent white in Liquid Glass, else [default]. */
+@Composable
+fun glassFill(default: Color, alpha: Float = 0.12f): Color =
+    if (GlassMode.enabled) Color.White.copy(alpha = alpha) else default
+
+/** Focused fill: brighter glass instead of the solid white of the other themes. */
+@Composable
+fun glassFocusFill(default: Color): Color = if (GlassMode.enabled) Color.White.copy(alpha = 0.32f) else default
+
+/** Text on a focused element: stays white in Liquid Glass, as the fill is not solid. */
+@Composable
+fun glassFocusText(default: Color): Color = if (GlassMode.enabled) Color.White else default
+
+/** Red text of a focused "delete" row, readable on glass. */
+@Composable
+fun glassDanger(default: Color): Color = if (GlassMode.enabled) Color(0xFFFFB4AB) else default
+
 /** Thin light outline for glass panels (null when the theme is off). */
 @Composable
 fun glassStroke(): BorderStroke? = if (GlassMode.enabled) BorderStroke(1.dp, Glass.stroke) else null

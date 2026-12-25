@@ -1,5 +1,7 @@
 package com.xxxx.emby_tv.ui.components
 
+import com.xxxx.emby_tv.ui.theme.glassFocusText
+import com.xxxx.emby_tv.ui.theme.glassFocusFill
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -82,9 +84,9 @@ fun TopStatusBar(
                         shape = ClickableSurfaceDefaults.shape(androidx.compose.foundation.shape.CircleShape),
                         colors = ClickableSurfaceDefaults.colors(
                             containerColor = Color.Transparent,
-                            focusedContainerColor = Color.White,
+                            focusedContainerColor = glassFocusFill(Color.White),
                             contentColor = Color.White,
-                            focusedContentColor = MaterialTheme.colorScheme.secondary
+                            focusedContentColor = glassFocusText(MaterialTheme.colorScheme.secondary)
                         )
                     ) {
                         Box(
@@ -157,9 +159,9 @@ fun TopStatusBar(
                         shape = ClickableSurfaceDefaults.shape(androidx.compose.foundation.shape.CircleShape),
                         colors = ClickableSurfaceDefaults.colors(
                             containerColor = Color.Transparent,
-                            focusedContainerColor = Color.White,
+                            focusedContainerColor = glassFocusFill(Color.White),
                             contentColor = Color.White,
-                            focusedContentColor = MaterialTheme.colorScheme.secondary
+                            focusedContentColor = glassFocusText(MaterialTheme.colorScheme.secondary)
                         )
                     ) {
                         Box(
@@ -188,9 +190,9 @@ fun TopStatusBar(
                         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(20.dp)),
                         colors = ClickableSurfaceDefaults.colors(
                             containerColor = Color.Transparent,
-                            focusedContainerColor = MaterialTheme.colorScheme.primary,
+                            focusedContainerColor = glassFocusFill(MaterialTheme.colorScheme.primary),
                             contentColor = MaterialTheme.colorScheme.onSecondary,
-                            focusedContentColor = MaterialTheme.colorScheme.secondary
+                            focusedContentColor = glassFocusText(MaterialTheme.colorScheme.secondary)
                         )
                     ) {
                         Row(

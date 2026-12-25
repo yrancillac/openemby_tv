@@ -1,5 +1,8 @@
 package com.xxxx.emby_tv.ui
 
+import com.xxxx.emby_tv.ui.theme.glassFocusText
+import com.xxxx.emby_tv.ui.theme.glassFocusFill
+import com.xxxx.emby_tv.ui.theme.glassFill
 import androidx.compose.foundation.layout.ColumnScope
 import com.xxxx.emby_tv.ui.components.settingsWidth
 import com.xxxx.emby_tv.ui.components.SettingsToggleRow
@@ -265,9 +268,9 @@ fun ProxySettingsScreen(
                                 } else false
                             },
                         colors = ButtonDefaults.colors(
-                            focusedContainerColor = MaterialTheme.colorScheme.primary,
-                            focusedContentColor = MaterialTheme.colorScheme.onPrimary,
-                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.3f),
+                            focusedContainerColor = glassFocusFill(MaterialTheme.colorScheme.primary),
+                            focusedContentColor = glassFocusText(MaterialTheme.colorScheme.onPrimary),
+                            containerColor = glassFill(MaterialTheme.colorScheme.surface.copy(alpha = 0.3f), 0.12f),
                             contentColor = MaterialTheme.colorScheme.onSurface
                         ),
                         shape = ButtonDefaults.shape()
@@ -411,10 +414,10 @@ private fun ProxyTypeButton(
             focusedBorder = Border(BorderStroke(2.dp, MaterialTheme.colorScheme.primary))
         ),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.3f),
+            containerColor = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f) else glassFill(MaterialTheme.colorScheme.surface.copy(alpha = 0.3f), 0.12f),
             contentColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-            focusedContainerColor = MaterialTheme.colorScheme.primary,
-            focusedContentColor = MaterialTheme.colorScheme.onPrimary
+            focusedContainerColor = glassFocusFill(MaterialTheme.colorScheme.primary),
+            focusedContentColor = glassFocusText(MaterialTheme.colorScheme.onPrimary)
         ),
         modifier = modifier.height(56.dp)
     ) {
@@ -452,10 +455,10 @@ private fun ProxyTvInputButton(
             focusedBorder = Border(BorderStroke(2.dp, MaterialTheme.colorScheme.primary))
         ),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.3f),
+            containerColor = glassFill(MaterialTheme.colorScheme.surface.copy(alpha = 0.3f), 0.12f),
             contentColor = MaterialTheme.colorScheme.onSurface,
-            focusedContainerColor = MaterialTheme.colorScheme.primary,
-            focusedContentColor = MaterialTheme.colorScheme.onPrimary,
+            focusedContainerColor = glassFocusFill(MaterialTheme.colorScheme.primary),
+            focusedContentColor = glassFocusText(MaterialTheme.colorScheme.onPrimary),
         ),
         modifier = modifier
             .settingsWidth(0.8f)

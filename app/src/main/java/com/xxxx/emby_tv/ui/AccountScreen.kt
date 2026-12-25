@@ -1,5 +1,8 @@
 package com.xxxx.emby_tv.ui
 
+import com.xxxx.emby_tv.ui.theme.glassFocusText
+import com.xxxx.emby_tv.ui.theme.glassFocusFill
+import com.xxxx.emby_tv.ui.theme.glassFill
 import com.xxxx.emby_tv.ui.components.popupShape
 import com.xxxx.emby_tv.ui.components.popupSize
 import com.xxxx.emby_tv.ui.components.popupAlignment
@@ -170,9 +173,9 @@ fun AccountScreen(
                         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.03f),
                         colors = ClickableSurfaceDefaults.colors(
                             containerColor = Color.White.copy(alpha = 0.08f),
-                            focusedContainerColor = Color.White.copy(alpha = 0.95f),
+                            focusedContainerColor = glassFocusFill(Color.White.copy(alpha = 0.95f)),
                             contentColor = Color.White,
-                            focusedContentColor = Color.Black
+                            focusedContentColor = glassFocusText(Color.Black)
                         )
                     ) {
                         Row(
@@ -242,13 +245,13 @@ private fun AccountListItem(
                 focusedBorder = Border(BorderStroke(2.dp, Color.White))
             ),
             colors = ClickableSurfaceDefaults.colors(
-                containerColor = if (isCurrentAccount)  MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.2f)
+                containerColor = if (isCurrentAccount)  glassFill(MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.2f), 0.22f)
                 else  Color.White.copy(alpha = 0.05f)
                 ,
-                focusedContainerColor = MaterialTheme.colorScheme.primary,
+                focusedContainerColor = glassFocusFill(MaterialTheme.colorScheme.primary),
                 contentColor = if (isCurrentAccount)  MaterialTheme.colorScheme.primary
                         else MaterialTheme.colorScheme.tertiary,
-                focusedContentColor = MaterialTheme.colorScheme.onPrimary
+                focusedContentColor = glassFocusText(MaterialTheme.colorScheme.onPrimary)
             )
         ) {
             Row(
@@ -417,9 +420,9 @@ private fun DeleteConfirmDialog(
                             shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
                             colors = ClickableSurfaceDefaults.colors(
                                 containerColor = Color.White.copy(alpha = 0.1f),
-                                focusedContainerColor = Color.White.copy(alpha = 0.9f),
+                                focusedContainerColor = glassFocusFill(Color.White.copy(alpha = 0.9f)),
                                 contentColor = Color.White,
-                                focusedContentColor = Color.Black
+                                focusedContentColor = glassFocusText(Color.Black)
                             )
                         ) {
                             Box(

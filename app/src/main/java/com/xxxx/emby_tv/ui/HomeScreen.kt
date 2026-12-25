@@ -1,5 +1,9 @@
 package com.xxxx.emby_tv.ui
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
+import com.xxxx.emby_tv.ui.theme.glassFill
+import com.xxxx.emby_tv.ui.theme.GlassMode
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -209,13 +213,16 @@ fun HomeScreen(
 
         if (serverUnreachable) {
             Row(
-                modifier = Modifier.padding(horizontal = 32.dp, vertical = 12.dp),
+                modifier = Modifier
+                    .padding(horizontal = 32.dp, vertical = 12.dp)
+                    .background(glassFill(Color.Transparent), RoundedCornerShape(20.dp))
+                    .padding(if (GlassMode.enabled) 14.dp else 0.dp),
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
             ) {
                 Text(
                     text = stringResource(R.string.offline_server_unreachable),
                     color = Color.White,
-                    modifier = Modifier.padding(end = 16.dp)
+                    modifier = Modifier.weight(1f, fill = false).padding(end = 16.dp)
                 )
                 com.xxxx.emby_tv.ui.touch.Button(onClick = { navController.navigate("downloads") }) {
                     Text(stringResource(R.string.offline_open_downloads))

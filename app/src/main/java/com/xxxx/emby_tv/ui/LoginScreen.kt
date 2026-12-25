@@ -1,5 +1,8 @@
 package com.xxxx.emby_tv.ui
 
+import com.xxxx.emby_tv.ui.theme.glassFocusText
+import com.xxxx.emby_tv.ui.theme.glassFocusFill
+import com.xxxx.emby_tv.ui.theme.glassFill
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.xxxx.emby_tv.ui.components.popupPadding
@@ -420,9 +423,9 @@ fun LoginScreen(
                             } else false
                         },
                     colors = ButtonDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.primary,
-                        focusedContentColor = MaterialTheme.colorScheme.onPrimary,
-                        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.3f),
+                        focusedContainerColor = glassFocusFill(MaterialTheme.colorScheme.primary),
+                        focusedContentColor = glassFocusText(MaterialTheme.colorScheme.onPrimary),
+                        containerColor = glassFill(MaterialTheme.colorScheme.surface.copy(alpha = 0.3f), 0.12f),
                         contentColor = MaterialTheme.colorScheme.onSurface
                     ),
                     shape = ButtonDefaults.shape()
@@ -465,9 +468,9 @@ fun LoginScreen(
                     shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(100)),
                     colors = ClickableSurfaceDefaults.colors(
                         containerColor = Color.Transparent,
-                        focusedContainerColor = MaterialTheme.colorScheme.primary,
+                        focusedContainerColor = glassFocusFill(MaterialTheme.colorScheme.primary),
                         contentColor = Color.White.copy(alpha = 0.5f),
-                        focusedContentColor = MaterialTheme.colorScheme.onPrimary
+                        focusedContentColor = glassFocusText(MaterialTheme.colorScheme.onPrimary)
                     ),
                     modifier = Modifier.loginWidth()
                 ) {
@@ -592,10 +595,10 @@ fun TvInputButton(
             focusedBorder = Border(BorderStroke(2.dp, MaterialTheme.colorScheme.primary))
         ),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.3f),
+            containerColor = glassFill(MaterialTheme.colorScheme.surface.copy(alpha = 0.3f), 0.12f),
             contentColor = MaterialTheme.colorScheme.onSurface,
-            focusedContainerColor = MaterialTheme.colorScheme.primary,
-            focusedContentColor = MaterialTheme.colorScheme.onPrimary,
+            focusedContainerColor = glassFocusFill(MaterialTheme.colorScheme.primary),
+            focusedContentColor = glassFocusText(MaterialTheme.colorScheme.onPrimary),
         ),
         modifier = modifier
             .loginWidth()
@@ -655,10 +658,10 @@ fun ProtocolButton(
             focusedBorder = Border(BorderStroke(2.dp, MaterialTheme.colorScheme.primary))
         ),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.3f),
+            containerColor = glassFill(MaterialTheme.colorScheme.surface.copy(alpha = 0.3f), 0.12f),
             contentColor = MaterialTheme.colorScheme.onSurface,
-            focusedContainerColor = MaterialTheme.colorScheme.onSurface,
-            focusedContentColor = MaterialTheme.colorScheme.surface,
+            focusedContainerColor = glassFocusFill(MaterialTheme.colorScheme.onSurface),
+            focusedContentColor = glassFocusText(MaterialTheme.colorScheme.surface),
         ),
         modifier = modifier.height(64.dp)
     ) {
@@ -734,9 +737,9 @@ private fun ServerPickerDialog(
                         ),
                         colors = ClickableSurfaceDefaults.colors(
                             containerColor = Color.White.copy(alpha = 0.05f),
-                            focusedContainerColor = Color.White.copy(alpha = 0.95f),
+                            focusedContainerColor = glassFocusFill(Color.White.copy(alpha = 0.95f)),
                             contentColor = Color.White,
-                            focusedContentColor = Color.Black
+                            focusedContentColor = glassFocusText(Color.Black)
                         )
                     ) {
                         Column(

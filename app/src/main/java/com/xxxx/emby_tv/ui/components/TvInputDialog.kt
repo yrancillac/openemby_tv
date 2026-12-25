@@ -1,5 +1,7 @@
 package com.xxxx.emby_tv.ui.components
 
+import com.xxxx.emby_tv.ui.theme.glassFocusText
+import com.xxxx.emby_tv.ui.theme.glassFocusFill
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -85,8 +87,8 @@ fun TvInputDialog(
                     onDismiss()
                 },
                 colors = ButtonDefaults.colors(
-                    focusedContainerColor = if (dark) Color.White else MaterialTheme.colorScheme.secondary,
-                    focusedContentColor = if (dark) Color.Black else MaterialTheme.colorScheme.onSecondary,
+                    focusedContainerColor = glassFocusFill(if (dark) Color.White else MaterialTheme.colorScheme.secondary),
+                    focusedContentColor = glassFocusText(if (dark) Color.Black else MaterialTheme.colorScheme.onSecondary),
                     containerColor = if (dark) accent else MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
                     contentColor = MaterialTheme.colorScheme.onSurface
                 ),
@@ -98,8 +100,8 @@ fun TvInputDialog(
             Button(
                 onClick = onDismiss,
                 colors = ButtonDefaults.colors(
-                    focusedContainerColor = if (dark) Color.White else MaterialTheme.colorScheme.secondary,
-                    focusedContentColor = if (dark) Color.Black else MaterialTheme.colorScheme.onSecondary,
+                    focusedContainerColor = glassFocusFill(if (dark) Color.White else MaterialTheme.colorScheme.secondary),
+                    focusedContentColor = glassFocusText(if (dark) Color.Black else MaterialTheme.colorScheme.onSecondary),
                     containerColor = if (dark) Color.White.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
                     contentColor = MaterialTheme.colorScheme.onSurface
                 ),

@@ -38,7 +38,7 @@ This list grows with each release. Details per version: [CHANGELOG-fork.md](CHAN
 - **Stop button** in the player bar (Favorite removed from it).
 - **Offline library** laid out like the online one, with Continue watching, Resume / Play from start, series group actions and a full offline player.
 - **Downloaded badge** on items available offline; **library filters remembered**.
-- **Liquid Glass theme** (soft gradient, translucent glass cards).
+- **Liquid Glass theme** (soft gradient, translucent glass cards), applied to every screen, window and button.
 - **Playback errors are shown** on screen and in Playback info (error code, cause and stream address) instead of failing silently.
 
 ### Player controls

@@ -1,5 +1,8 @@
 package com.xxxx.emby_tv.ui
 
+import com.xxxx.emby_tv.ui.theme.glassFocusText
+import com.xxxx.emby_tv.ui.theme.glassFocusFill
+import com.xxxx.emby_tv.ui.theme.glassFill
 import androidx.compose.foundation.layout.ColumnScope
 import com.xxxx.emby_tv.ui.components.MobilePage
 import androidx.compose.foundation.BorderStroke
@@ -449,9 +452,9 @@ fun PlaybackSettingsScreen(
                             ),
                             colors = ClickableSurfaceDefaults.colors(
                                 containerColor = Color.White.copy(alpha = 0.08f),
-                                focusedContainerColor = Color.White.copy(alpha = 0.95f),
+                                focusedContainerColor = glassFocusFill(Color.White.copy(alpha = 0.95f)),
                                 contentColor = Color.White,
-                                focusedContentColor = Color.Black
+                                focusedContentColor = glassFocusText(Color.Black)
                             )
                         ) {
                             Box(
@@ -493,6 +496,7 @@ fun PlaybackSettingsScreen(
                 .width(700.dp)
                 .heightIn(min = 400.dp, max = 620.dp),
             shape = RoundedCornerShape(24.dp),
+            border = com.xxxx.emby_tv.ui.theme.glassStroke()?.let { androidx.tv.material3.Border(it) } ?: androidx.tv.material3.Border.None,
             colors = androidx.tv.material3.SurfaceDefaults.colors(
                 containerColor = com.xxxx.emby_tv.ui.theme.panelColor(Color(0xFF161616).copy(alpha = 0.6f))
             )
@@ -567,11 +571,11 @@ private fun SettingOptionRow(
             focusedBorder = Border(BorderStroke(2.dp, Color.White))
         ),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (isSelected) MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.2f)
+            containerColor = if (isSelected) glassFill(MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.2f), 0.22f)
             else Color.White.copy(alpha = 0.05f),
-            focusedContainerColor = Color.White.copy(alpha = 0.95f),
+            focusedContainerColor = glassFocusFill(Color.White.copy(alpha = 0.95f)),
             contentColor = if (isSelected) MaterialTheme.colorScheme.primary else Color.White,
-            focusedContentColor = Color.Black
+            focusedContentColor = glassFocusText(Color.Black)
         )
     ) {
         Row(

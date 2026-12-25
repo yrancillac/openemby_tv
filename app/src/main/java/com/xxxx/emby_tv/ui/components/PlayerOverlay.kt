@@ -107,7 +107,7 @@ fun PlayerOverlay(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(6.dp))
+                    .background(com.xxxx.emby_tv.ui.theme.panelColor(Color.Black.copy(alpha = 0.6f)), RoundedCornerShape(6.dp))
                     .padding(horizontal = 12.dp, vertical = 6.dp)
             )
         }

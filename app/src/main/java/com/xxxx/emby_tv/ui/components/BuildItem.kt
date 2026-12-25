@@ -199,7 +199,7 @@ fun BuildItem(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(aspectRatio)
-                    .background(Color(0xFF2D2D2D), RoundedCornerShape(8.dp)),
+                    .background(if (glass) com.xxxx.emby_tv.ui.theme.Glass.card else Color(0xFF2D2D2D), RoundedCornerShape(8.dp)),
                 contentAlignment = Alignment.Center
             ) {
 

@@ -1,6 +1,7 @@
 package com.xxxx.emby_tv.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -53,6 +54,10 @@ fun CrashReportDialog() {
             modifier = Modifier
                 .fillMaxWidth()
                 .background(com.xxxx.emby_tv.ui.theme.panelColor(Color(0xFF1B1B22)), RoundedCornerShape(16.dp))
+                .then(
+                    com.xxxx.emby_tv.ui.theme.glassStroke()
+                        ?.let { Modifier.border(it, RoundedCornerShape(16.dp)) } ?: Modifier
+                )
                 .padding(20.dp)
         ) {
             Column {

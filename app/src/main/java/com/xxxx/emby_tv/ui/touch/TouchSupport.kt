@@ -2,6 +2,11 @@
 
 package com.xxxx.emby_tv.ui.touch
 
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.Color
+import com.xxxx.emby_tv.ui.theme.GlassMode
+import com.xxxx.emby_tv.ui.theme.Glass
 import com.xxxx.emby_tv.ui.LocalIsTv
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.input.InputMode
@@ -126,7 +131,7 @@ fun Surface(
     shape: ClickableSurfaceShape = ClickableSurfaceDefaults.shape(),
     colors: ClickableSurfaceColors = ClickableSurfaceDefaults.colors(),
     scale: ClickableSurfaceScale = ClickableSurfaceDefaults.scale(),
-    border: ClickableSurfaceBorder = ClickableSurfaceDefaults.border(),
+    border: ClickableSurfaceBorder = glassSurfaceBorder(),
     glow: ClickableSurfaceGlow = ClickableSurfaceDefaults.glow(),
     interactionSource: MutableInteractionSource? = null,
     touchLongClick: (() -> Unit)? = onLongClick,
@@ -179,6 +184,37 @@ fun Surface(
     content = content
 )
 
+// ---------- Liquid Glass defaults ----------
+
+/** Buttons without their own colours were a near-solid white block in Liquid Glass. */
+@Composable
+fun glassButtonColors(default: ButtonColors): ButtonColors =
+    if (!GlassMode.enabled) default
+    else ButtonDefaults.colors(
+        containerColor = Color.White.copy(alpha = 0.16f),
+        contentColor = Color.White,
+        focusedContainerColor = Color.White.copy(alpha = 0.32f),
+        focusedContentColor = Color.White,
+        pressedContainerColor = Color.White.copy(alpha = 0.32f),
+        pressedContentColor = Color.White,
+        disabledContainerColor = Color.White.copy(alpha = 0.06f),
+        disabledContentColor = Color.White.copy(alpha = 0.4f)
+    )
+
+@Composable
+private fun glassButtonBorder(default: ButtonBorder): ButtonBorder =
+    if (!GlassMode.enabled) default
+    else ButtonDefaults.border(
+        border = Border(BorderStroke(1.dp, Glass.stroke), shape = CircleShape),
+        focusedBorder = Border(BorderStroke(2.dp, Glass.strokeStrong), shape = CircleShape)
+    )
+
+/** The focused fill is translucent in Liquid Glass: an outline keeps the focus visible from the sofa. */
+@Composable
+private fun glassSurfaceBorder(): ClickableSurfaceBorder =
+    if (!GlassMode.enabled) ClickableSurfaceDefaults.border()
+    else ClickableSurfaceDefaults.border(focusedBorder = Border(BorderStroke(2.dp, Glass.strokeStrong)))
+
 // ---------- Buttons ----------
 
 @Composable
@@ -190,9 +226,9 @@ fun Button(
     scale: ButtonScale = ButtonDefaults.scale(),
     glow: ButtonGlow = ButtonDefaults.glow(),
     shape: ButtonShape = ButtonDefaults.shape(),
-    colors: ButtonColors = ButtonDefaults.colors(),
+    colors: ButtonColors = glassButtonColors(ButtonDefaults.colors()),
     tonalElevation: Dp = 0.dp,
-    border: ButtonBorder = ButtonDefaults.border(),
+    border: ButtonBorder = glassButtonBorder(ButtonDefaults.border()),
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit
@@ -221,9 +257,9 @@ fun OutlinedButton(
     scale: ButtonScale = OutlinedButtonDefaults.scale(),
     glow: ButtonGlow = OutlinedButtonDefaults.glow(),
     shape: ButtonShape = OutlinedButtonDefaults.shape(),
-    colors: ButtonColors = OutlinedButtonDefaults.colors(),
+    colors: ButtonColors = glassButtonColors(OutlinedButtonDefaults.colors()),
     tonalElevation: Dp = 0.dp,
-    border: ButtonBorder = OutlinedButtonDefaults.border(),
+    border: ButtonBorder = glassButtonBorder(OutlinedButtonDefaults.border()),
     contentPadding: PaddingValues = OutlinedButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit

@@ -1,5 +1,7 @@
 package com.xxxx.emby_tv.ui.components
 
+import com.xxxx.emby_tv.ui.theme.glassFocusText
+import com.xxxx.emby_tv.ui.theme.glassFocusFill
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -93,9 +95,9 @@ fun SkipIntroButton(
                 ),
                 colors = ClickableSurfaceDefaults.colors(
                     containerColor = Color.White.copy(alpha = 0.1f),
-                    focusedContainerColor = Color.White.copy(alpha = 0.9f),
+                    focusedContainerColor = glassFocusFill(Color.White.copy(alpha = 0.9f)),
                     contentColor = Color.White,
-                    focusedContentColor = Color.Black
+                    focusedContentColor = glassFocusText(Color.Black)
                 )
             ) {
                 Box(

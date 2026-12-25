@@ -1,5 +1,9 @@
 package com.xxxx.emby_tv.ui
 
+import com.xxxx.emby_tv.ui.theme.glassDanger
+import com.xxxx.emby_tv.ui.theme.glassFill
+import com.xxxx.emby_tv.ui.theme.glassFocusText
+import com.xxxx.emby_tv.ui.theme.glassFocusFill
 import com.xxxx.emby_tv.ui.components.popupShape
 import com.xxxx.emby_tv.ui.components.popupSize
 import com.xxxx.emby_tv.ui.components.popupAlignment
@@ -126,8 +130,8 @@ fun DownloadsScreen(onPlay: (String) -> Unit) {
                     colors = ClickableSurfaceDefaults.colors(
                         containerColor = Color.White.copy(alpha = 0.1f),
                         contentColor = Color.White,
-                        focusedContainerColor = Color.White,
-                        focusedContentColor = Color.Black
+                        focusedContainerColor = glassFocusFill(Color.White),
+                        focusedContentColor = glassFocusText(Color.Black)
                     )
                 ) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, null, modifier = Modifier.align(Alignment.Center))
@@ -346,12 +350,13 @@ private fun OfflineItemDialog(item: OfflineItem, onDismiss: () -> Unit, onPlay: 
             androidx.tv.material3.Surface(
                 modifier = Modifier.popupSize(560.dp, tvMaxHeight = 560.dp).blockTaps(),
                 shape = popupShape(20.dp),
+                border = com.xxxx.emby_tv.ui.theme.glassStroke()?.let { androidx.tv.material3.Border(it) } ?: androidx.tv.material3.Border.None,
                 colors = SurfaceDefaults.colors(containerColor = com.xxxx.emby_tv.ui.theme.panelColor(Color(0xFF1C1C1C)), contentColor = Color.White)
             ) {
                 Column(modifier = Modifier.padding(20.dp).verticalScroll(rememberScrollState())) {
                     Row {
                         Box(
-                            modifier = Modifier.width(110.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(10.dp)).background(Color(0xFF2D2D2D)),
+                            modifier = Modifier.width(110.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(10.dp)).background(glassFill(Color(0xFF2D2D2D), 0.10f)),
                             contentAlignment = Alignment.Center
                         ) {
                             val poster = item.posterPath?.let { File(it) }?.takeIf { it.exists() }
@@ -456,6 +461,7 @@ private fun SeriesGroupDialog(
             androidx.tv.material3.Surface(
                 modifier = Modifier.popupSize(480.dp).blockTaps(),
                 shape = popupShape(20.dp),
+                border = com.xxxx.emby_tv.ui.theme.glassStroke()?.let { androidx.tv.material3.Border(it) } ?: androidx.tv.material3.Border.None,
                 colors = SurfaceDefaults.colors(containerColor = com.xxxx.emby_tv.ui.theme.panelColor(Color(0xFF1C1C1C)), contentColor = Color.White)
             ) {
                 Column(modifier = Modifier.padding(20.dp).verticalScroll(rememberScrollState())) {
@@ -520,8 +526,8 @@ private fun ActionButton(
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.White.copy(alpha = if (com.xxxx.emby_tv.ui.theme.GlassMode.enabled) 0.14f else 0.08f),
             contentColor = if (danger) Color(0xFFFF8A80) else Color.White,
-            focusedContainerColor = Color.White,
-            focusedContentColor = if (danger) Color(0xFFD32F2F) else Color.Black
+            focusedContainerColor = glassFocusFill(Color.White),
+            focusedContentColor = if (danger) glassDanger(Color(0xFFD32F2F)) else glassFocusText(Color.Black)
         )
     ) {
         Row(modifier = Modifier.padding(horizontal = 16.dp).fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {

@@ -271,7 +271,8 @@ fun EmbyTvApp() {
 
                     composable("update") {
                         UpdateScreen(
-                            mainViewModel = mainViewModel
+                            mainViewModel = mainViewModel,
+                            onBack = { navController.popBackStack() }
                         )
                     }
 

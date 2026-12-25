@@ -1,3 +1,11 @@
+OpenEmby YaYa 2.0.30-yaya.20
+
+- Liquid Glass: every screen, window and button reviewed. "Open downloads", Play, Download, Retry, Copy and Close are now glass buttons instead of solid blocks.
+- Liquid Glass: new look for the update page (glass card, rounded progress bar), with a proper phone layout and a back button.
+- Liquid Glass: movie and series pages show the violet gradient instead of a black background.
+- Liquid Glass: login, proxy, accounts, playback settings, library filters, player menu and player buttons use the same translucent fill, and the focused item is a brighter glass with a white outline.
+- The other themes keep their colours.
+
 OpenEmby YaYa 2.0.30-yaya.19
 
 - Phones: every settings screen now uses the full width, with normal text sizes, a back button and scrolling. The theme picker shows 2 wide cards per row and marks the current theme.

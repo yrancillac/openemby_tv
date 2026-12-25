@@ -1,5 +1,12 @@
 package com.xxxx.emby_tv.ui
 
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.foundation.BorderStroke
+import com.xxxx.emby_tv.ui.theme.GlassMode
+import com.xxxx.emby_tv.ui.theme.Glass
+import com.xxxx.emby_tv.ui.components.settingsWidth
+import com.xxxx.emby_tv.ui.components.MobilePage
+import com.xxxx.emby_tv.ui.theme.glassFill
 import android.app.Activity
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -25,7 +32,8 @@ import com.xxxx.emby_tv.ui.viewmodel.MainViewModel
 
 @Composable
 fun UpdateScreen(
-    mainViewModel: MainViewModel
+    mainViewModel: MainViewModel,
+    onBack: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val activity = context as? Activity ?: return
@@ -62,20 +70,8 @@ fun UpdateScreen(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = stringResource(id = R.string.update_title),
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(bottom = 32.dp)
-        )
-
+    val isTv = LocalIsTv.current
+    val content: @Composable ColumnScope.() -> Unit = {
         if (mainViewModel.downloadUrl.isEmpty()) {
             Loading()
         } else {
@@ -87,15 +83,16 @@ fun UpdateScreen(
             )
 
             val color = MaterialTheme.colorScheme.onSurface
-            val trackColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.3f)
+            val trackColor = glassFill(MaterialTheme.colorScheme.surface.copy(alpha = 0.3f), 0.12f)
             val shown = if (finished) 100 else downloadProgress
             Canvas(
                 modifier = Modifier
-                    .fillMaxWidth(0.8f)
+                    .settingsWidth(0.8f)
                     .height(8.dp)
             ) {
-                drawRect(color = trackColor, size = size)
-                drawRect(color = color, size = size.copy(width = size.width * shown / 100))
+                val radius = CornerRadius(size.height / 2)
+                drawRoundRect(color = trackColor, size = size, cornerRadius = radius)
+                drawRoundRect(color = color, size = size.copy(width = size.width * shown / 100), cornerRadius = radius)
             }
             if (statusMessage.isNotEmpty() && errorMessage.isEmpty()) Text(
                 text = statusMessage,
@@ -128,12 +125,13 @@ fun UpdateScreen(
             Spacer(modifier = Modifier.height(24.dp))
             Surface(
                 modifier = Modifier
-                    .fillMaxWidth(0.8f)
-                    .padding(horizontal = 16.dp),
+                    .settingsWidth(0.8f)
+                    .padding(horizontal = if (isTv) 16.dp else 0.dp),
                 colors = SurfaceDefaults.colors(
-                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)
+                    containerColor = glassFill(MaterialTheme.colorScheme.surface.copy(alpha = 0.5f), 0.12f)
                 ),
-                shape = RoundedCornerShape(12.dp),
+                border = if (GlassMode.enabled) Border(BorderStroke(1.dp, Glass.stroke)) else Border.None,
+                shape = RoundedCornerShape(if (isTv) 12.dp else 20.dp),
             ) {
                 Column(
                     modifier = Modifier
@@ -166,14 +164,35 @@ fun UpdateScreen(
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .heightIn(max = 200.dp)
-                                .verticalScroll(rememberScrollState())
+                                .then(if (isTv) Modifier.heightIn(max = 200.dp).verticalScroll(rememberScrollState()) else Modifier)
                         )
                     }
                 }
             }
         }
 
+    }
+
+    if (!isTv) {
+        MobilePage(title = stringResource(R.string.update_title), onBack = onBack, content = content)
+        return
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = stringResource(id = R.string.update_title),
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(bottom = 32.dp)
+        )
+
+        content()
         Spacer(modifier = Modifier.height(32.dp))
     }
 }

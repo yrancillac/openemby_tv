@@ -1,5 +1,6 @@
 package com.xxxx.emby_tv.ui
 
+import com.xxxx.emby_tv.ui.theme.glassFill
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import com.xxxx.emby_tv.ui.components.popupPadding
@@ -228,7 +229,7 @@ fun LibraryScreen(
                     shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(50)),
                     colors = ClickableSurfaceDefaults.colors(
                         containerColor = if (isSelected) {
-                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+                            glassFill(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f), 0.22f)
                         } else {
                             Color.Transparent
                         },

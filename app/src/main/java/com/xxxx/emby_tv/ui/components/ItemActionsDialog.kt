@@ -1,5 +1,6 @@
 package com.xxxx.emby_tv.ui.components
 
+import com.xxxx.emby_tv.ui.theme.glassFocusFill
 import com.xxxx.emby_tv.ui.touch.blockTaps
 import com.xxxx.emby_tv.ui.touch.dismissOnOutsideTap
 import android.widget.Toast
@@ -327,8 +328,8 @@ private fun ActionRow(action: ItemAction, modifier: Modifier = Modifier) {
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.Transparent,
             contentColor = if (action.danger) Color(0xFFFF6B6B) else Color.White,
-            focusedContainerColor = Color.White,
-            focusedContentColor = if (action.danger) Color(0xFFD32F2F) else Color.Black
+            focusedContainerColor = glassFocusFill(Color.White),
+            focusedContentColor = if (action.danger) com.xxxx.emby_tv.ui.theme.glassDanger(Color(0xFFD32F2F)) else com.xxxx.emby_tv.ui.theme.glassFocusText(Color.Black)
         )
     ) {
         Row(

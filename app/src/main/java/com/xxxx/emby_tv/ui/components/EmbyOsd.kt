@@ -321,8 +321,8 @@ private fun OsdButton(
             colors = ClickableSurfaceDefaults.colors(
                 containerColor = Color.White.copy(alpha = 0.12f),
                 contentColor = Color.White,
-                focusedContainerColor = Color.White,
-                focusedContentColor = Color.Black
+                focusedContainerColor = com.xxxx.emby_tv.ui.theme.glassFocusFill(Color.White),
+                focusedContentColor = com.xxxx.emby_tv.ui.theme.glassFocusText(Color.Black)
             )
         ) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

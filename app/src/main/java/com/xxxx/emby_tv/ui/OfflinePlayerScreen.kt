@@ -1,5 +1,7 @@
 package com.xxxx.emby_tv.ui
 
+import com.xxxx.emby_tv.ui.theme.glassFocusText
+import com.xxxx.emby_tv.ui.theme.glassFocusFill
 import com.xxxx.emby_tv.ui.components.popupSize
 import android.content.Context
 import android.net.Uri
@@ -407,8 +409,8 @@ private fun OfflinePanel(
                             colors = androidx.tv.material3.ClickableSurfaceDefaults.colors(
                                 containerColor = if (o.selected) Color.White.copy(alpha = 0.14f) else Color.Transparent,
                                 contentColor = Color.White,
-                                focusedContainerColor = Color.White,
-                                focusedContentColor = Color.Black
+                                focusedContainerColor = glassFocusFill(Color.White),
+                                focusedContentColor = glassFocusText(Color.Black)
                             )
                         ) {
                             androidx.compose.foundation.layout.Row(
