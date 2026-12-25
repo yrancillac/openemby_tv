@@ -48,7 +48,7 @@ This list grows with each release. Details per version: [CHANGELOG-fork.md](CHAN
 
 ### Browsing
 - **Offline downloads** like the official app: download a film, an episode or a whole series/season (original file + poster + external subtitles) in the background with pause / resume, then watch it without network from the **Downloads** screen. Offline progress is synced back to Emby.
-- **Phones and tablets**: touch support (tap, long press, tap to show the player controls, tap the progress bar to seek), free rotation and a scaled layout; TVs and projectors stay in landscape.
+- **Phones and tablets**: touch support (tap, long press, tap to show the player controls, tap the progress bar to seek), free rotation and a scaled layout; TVs and projectors stay in landscape. Settings, menus, popups and player controls have a dedicated phone layout.
 - **Offline folder** and downloaded items in **Continue watching** on the home screen; **Download series / Download season** on the series page.
 - **Lighter poster cards** for smoother navigation on low-power devices.
 - **Long-press menu on media cards** (home, libraries, search, episodes), like the official app: play / resume / play from beginning, open, go to series, mark played or unplayed, add to or remove from favorites, remove from Continue Watching, **delete** (with confirmation; needs the "Allow media deletion" permission in Emby). The **Menu** key on a card opens the same menu.

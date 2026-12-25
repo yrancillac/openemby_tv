@@ -1,5 +1,8 @@
 package com.xxxx.emby_tv.ui
 
+import com.xxxx.emby_tv.ui.components.SettingsToggleRow
+import com.xxxx.emby_tv.ui.components.settingsWidth
+import com.xxxx.emby_tv.ui.components.SettingsPage
 import android.annotation.SuppressLint
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -65,23 +68,8 @@ fun SecuritySettingsScreen(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 48.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = stringResource(R.string.security_settings),
-            style = MaterialTheme.typography.headlineMedium,
-            color = Color.White,
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(modifier = Modifier.height(32.dp))
-
-        ToggleRow(
+    SettingsPage(title = stringResource(R.string.security_settings), onBack = onBack) {
+        SettingsToggleRow(
             label = stringResource(R.string.trust_all_certificates),
             enabled = trustAllCertificates,
             onClick = {
@@ -90,7 +78,7 @@ fun SecuritySettingsScreen(
                 HttpClient.rebuildClient(context)
             },
             modifier = Modifier
-                .fillMaxWidth(0.55f)
+                .settingsWidth(0.55f)
                 .focusRequester(toggleFocusRequester)
                 .onKeyEvent { keyEvent ->
                     if (keyEvent.type == KeyEventType.KeyDown && keyEvent.key == Key.Back) {
@@ -107,7 +95,7 @@ fun SecuritySettingsScreen(
             style = MaterialTheme.typography.bodyMedium,
             color = Color.White.copy(alpha = 0.6f),
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(0.55f)
+            modifier = Modifier.settingsWidth(0.55f)
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -117,63 +105,7 @@ fun SecuritySettingsScreen(
             style = MaterialTheme.typography.bodyMedium,
             color = Color(0xFFFFB74D),
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(0.55f)
+            modifier = Modifier.settingsWidth(0.55f)
         )
-    }
-}
-
-@OptIn(ExperimentalTvMaterial3Api::class)
-@Composable
-private fun ToggleRow(
-    label: String,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    @SuppressLint("ModifierParameter") modifier: Modifier = Modifier
-) {
-    Surface(
-        onClick = onClick,
-        shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(12.dp)),
-        border = ClickableSurfaceDefaults.border(
-            border = Border(
-                BorderStroke(1.dp, Color.White.copy(alpha = 0.15f))
-            ),
-            focusedBorder = Border(BorderStroke(2.dp, MaterialTheme.colorScheme.primary))
-        ),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.15f),
-            contentColor = Color.White,
-            focusedContainerColor = MaterialTheme.colorScheme.primary,
-            focusedContentColor = MaterialTheme.colorScheme.onPrimary
-        ),
-        modifier = modifier.height(56.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium)
-            )
-            Box(
-                modifier = Modifier
-                    .size(52.dp, 28.dp)
-                    .background(
-                        if (enabled) Color(0xFF4CAF50) else MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.3f),
-                        RoundedCornerShape(14.dp)
-                    ),
-                contentAlignment = if (enabled) Alignment.CenterEnd else Alignment.CenterStart
-            ) {
-                Box(
-                    modifier = Modifier
-                        .padding(horizontal = 3.dp)
-                        .size(22.dp)
-                        .background(MaterialTheme.colorScheme.primary, CircleShape)
-                )
-            }
-        }
     }
 }

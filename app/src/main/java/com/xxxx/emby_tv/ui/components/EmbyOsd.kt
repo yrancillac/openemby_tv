@@ -1,5 +1,8 @@
 package com.xxxx.emby_tv.ui.components
 
+import androidx.compose.ui.text.style.TextOverflow
+import com.xxxx.emby_tv.ui.isTouchPortrait
+import com.xxxx.emby_tv.ui.LocalIsTv
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -97,6 +100,9 @@ fun EmbyOsd(
         runCatching { playFocusRequester.requestFocus() }
     }
 
+    val portrait = isTouchPortrait()
+    val side = if (portrait) 20.dp else 48.dp
+    val small = if (portrait) 17.sp else 14.sp
     Box(modifier = Modifier.fillMaxSize()) {
         // Top scrim + title
         Box(
@@ -112,7 +118,7 @@ fun EmbyOsd(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 48.dp, vertical = 32.dp),
+                .padding(horizontal = side, vertical = if (portrait) 20.dp else 32.dp),
             verticalAlignment = Alignment.Top
         ) {
             Column(modifier = Modifier.weight(1f)) {
@@ -120,8 +126,10 @@ fun EmbyOsd(
                     text = title,
                     color = Color.White,
                     fontSize = 28.sp,
+                    lineHeight = 34.sp,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 1
+                    maxLines = if (portrait) 2 else 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 if (!subtitle.isNullOrBlank()) {
                     Spacer(modifier = Modifier.height(4.dp))
@@ -129,13 +137,15 @@ fun EmbyOsd(
                         text = subtitle,
                         color = Color.White.copy(alpha = 0.8f),
                         fontSize = 18.sp,
-                        maxLines = 1
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
             val clock = remember(position / 30_000) {
                 SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
             }
+            Spacer(modifier = Modifier.width(16.dp))
             Text(text = clock, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Medium)
         }
 
@@ -149,13 +159,13 @@ fun EmbyOsd(
                         listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f))
                     )
                 )
-                .padding(start = 48.dp, end = 48.dp, top = 80.dp, bottom = 32.dp)
+                .padding(start = side, end = side, top = 80.dp, bottom = if (portrait) 20.dp else 32.dp)
         ) {
             SeekBar(position, duration, buffered, onSeekBy)
 
             Spacer(modifier = Modifier.height(8.dp))
             Row(modifier = Modifier.fillMaxWidth()) {
-                Text(formatTime(position), color = Color.White, fontSize = 14.sp)
+                Text(formatTime(position), color = Color.White, fontSize = small)
                 Spacer(modifier = Modifier.weight(1f))
                 val endsAt = remember(position / 30_000, duration, playbackSpeed) {
                     val remainingMs = ((duration - position).coerceAtLeast(0) / playbackSpeed).toLong()
@@ -166,19 +176,16 @@ fun EmbyOsd(
                     Text(
                         text = stringResource(R.string.osd_ends_at, endsAt),
                         color = Color.White.copy(alpha = 0.7f),
-                        fontSize = 14.sp
+                        fontSize = small
                     )
                     Spacer(modifier = Modifier.width(16.dp))
-                    Text("-" + formatTime(duration - position), color = Color.White, fontSize = 14.sp)
+                    Text("-" + formatTime(duration - position), color = Color.White, fontSize = small)
                 }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            val transport: @Composable () -> Unit = {
                 if (isSeries) {
                     OsdButton(Icons.Default.SkipPrevious, stringResource(R.string.osd_previous), onClick = onPrevious)
                 }
@@ -195,9 +202,8 @@ fun EmbyOsd(
                 if (isSeries) {
                     OsdButton(Icons.Default.SkipNext, stringResource(R.string.osd_next), onClick = onNext)
                 }
-
-                Spacer(modifier = Modifier.weight(1f))
-
+            }
+            val panels: @Composable () -> Unit = {
                 if (isSeries) {
                     OsdButton(Icons.AutoMirrored.Filled.FormatListBulleted, stringResource(R.string.episodes)) {
                         onOpenPanel("Episodes")
@@ -208,6 +214,29 @@ fun EmbyOsd(
                 OsdButton(Icons.Default.Info, stringResource(R.string.osd_stats), onClick = onShowStats)
                 OsdButton(Icons.Default.Settings, stringResource(R.string.osd_settings)) { onOpenPanel("Correction") }
             }
+
+            if (portrait) {
+                // Fork: upright phone / tablet: two centred rows, all the buttons don't fit on one
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) { transport() }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) { panels() }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    transport()
+                    Spacer(modifier = Modifier.weight(1f))
+                    panels()
+                }
+            }
         }
     }
 }
@@ -216,11 +245,12 @@ fun EmbyOsd(
 @Composable
 private fun SeekBar(position: Long, duration: Long, buffered: Long, onSeekBy: (Long) -> Unit) {
     var focused by remember { mutableStateOf(false) }
-    val barHeight = if (focused) 8.dp else 4.dp
+    val isTv = LocalIsTv.current
+    val barHeight = if (focused || !isTv) 8.dp else 4.dp
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(20.dp)
+            .height(if (isTv) 20.dp else 40.dp) // easier to hit with a finger
             .onFocusChanged { focused = it.isFocused }
             // Fork: tap on the bar (touch screen) jumps to that point
             .pointerInput(duration, position) {
@@ -275,6 +305,8 @@ private fun OsdButton(
     onClick: () -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
+    val portrait = isTouchPortrait()
+    val size = if (portrait) (if (big) 76.dp else 60.dp) else (if (big) 64.dp else 52.dp)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.padding(horizontal = 6.dp)
@@ -282,7 +314,7 @@ private fun OsdButton(
         Surface(
             onClick = onClick,
             modifier = modifier
-                .size(if (big) 64.dp else 52.dp)
+                .size(size)
                 .onFocusChanged { focused = it.isFocused },
             shape = ClickableSurfaceDefaults.shape(CircleShape),
             scale = ClickableSurfaceDefaults.scale(focusedScale = 1.1f),
@@ -294,7 +326,7 @@ private fun OsdButton(
             )
         ) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = label, modifier = Modifier.size(if (big) 36.dp else 28.dp))
+                Icon(icon, contentDescription = label, modifier = Modifier.size(size * 0.55f))
             }
         }
         // Label only under the focused button, like the official app

@@ -1,5 +1,10 @@
 package com.xxxx.emby_tv.ui
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.xxxx.emby_tv.ui.components.popupPadding
+import com.xxxx.emby_tv.ui.components.popupShape
+import com.xxxx.emby_tv.ui.components.popupSize
 import android.annotation.SuppressLint
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
@@ -258,6 +263,7 @@ fun LoginScreen(
         }
     }
 
+    val isTv = LocalIsTv.current
     Box(modifier = Modifier.fillMaxSize()) {
     Column(modifier = Modifier.fillMaxSize()) {
         // 顶部状态栏
@@ -267,10 +273,13 @@ fun LoginScreen(
             needUpdate = mainViewModel.needUpdate,
             onMenuClick = { showMenu = true }
         )
+        NativeDensity {
         Row(
             modifier = Modifier.fillMaxSize(),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Fork: the QR code is for typing on a phone; useless when the app runs on the phone
+            if (isTv) {
             // 左侧：QR Code 和提示
             Column(
                 modifier = Modifier
@@ -321,19 +330,21 @@ fun LoginScreen(
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
             }
+            }
 
             // 右侧：登录表单
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .padding(horizontal = 48.dp),
+                    .then(if (isTv) Modifier else Modifier.verticalScroll(rememberScrollState()))
+                    .padding(horizontal = if (isTv) 48.dp else 20.dp),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // Server URL Input
                 Row(
-                    modifier = Modifier.fillMaxWidth(0.8f),
+                    modifier = Modifier.loginWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     ProtocolButton(
@@ -386,7 +397,7 @@ fun LoginScreen(
                     onClick = { onLoginClick() },
                     enabled = !loginViewModel.isLoading,
                     modifier = Modifier
-                        .fillMaxWidth(0.8f)
+                        .loginWidth()
                         .height(56.dp)
                         //兼容移动端点击  TODO：移除
                         //  .clickable(true, onClick = { onLoginClick() })
@@ -458,7 +469,7 @@ fun LoginScreen(
                         contentColor = Color.White.copy(alpha = 0.5f),
                         focusedContentColor = MaterialTheme.colorScheme.onPrimary
                     ),
-                    modifier = Modifier.fillMaxWidth(0.8f)
+                    modifier = Modifier.loginWidth()
                 ) {
                     Box(
                         modifier = Modifier.fillMaxWidth().height(40.dp),
@@ -471,6 +482,7 @@ fun LoginScreen(
                     }
                 }
             }
+        }
         }
     }
 
@@ -586,7 +598,7 @@ fun TvInputButton(
             focusedContentColor = MaterialTheme.colorScheme.onPrimary,
         ),
         modifier = modifier
-            .fillMaxWidth(0.8f)
+            .loginWidth()
             .height(64.dp)
             .onKeyEvent { keyEvent ->
                 if (keyEvent.type == KeyEventType.KeyDown) {
@@ -677,10 +689,8 @@ private fun ServerPickerDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
-            modifier = Modifier
-                .width(500.dp)
-                .wrapContentHeight(),
-            shape = RoundedCornerShape(24.dp),
+            modifier = Modifier.popupSize(500.dp),
+            shape = popupShape(24.dp),
             border = Border(BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))),
             colors = SurfaceDefaults.colors(
                 containerColor = com.xxxx.emby_tv.ui.theme.panelColor(Color(0xFF161616).copy(alpha = 0.95f)),
@@ -688,7 +698,9 @@ private fun ServerPickerDialog(
             )
         ) {
             Column(
-                modifier = Modifier.padding(32.dp)
+                modifier = Modifier
+                    .padding(popupPadding(32.dp))
+                    .verticalScroll(rememberScrollState())
             ) {
                 Text(
                     text = stringResource(R.string.discovered_servers_title),
@@ -780,3 +792,9 @@ private suspend fun fetchSingleUserName(context: Context, serverAddress: String)
         null
     }
 }
+
+
+/** Fork: form width: 80% of its column on TV, full width (max 520 dp) on phones and tablets. */
+@Composable
+private fun Modifier.loginWidth(): Modifier =
+    if (LocalIsTv.current) fillMaxWidth(0.8f) else widthIn(max = 520.dp).fillMaxWidth()

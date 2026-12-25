@@ -340,6 +340,7 @@
     <string name="opensubtitles_api_key">OpenSubtitles API Key</string>
     <string name="opensubtitles_key_saved">API Key 已保存</string>
     <string name="opensubtitles_key_cleared">API Key 已清除</string>
+    <string name="opensubtitles_enter_key">输入 API Key</string>
     <string name="opensubtitles_scan_hint">扫码填写 API Key</string>
     <string name="opensubtitles_key_configured">已配置</string>
     <string name="opensubtitles_key_not_configured">未配置</string>

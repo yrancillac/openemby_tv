@@ -1,5 +1,8 @@
 package com.xxxx.emby_tv.ui
 
+import com.xxxx.emby_tv.ui.components.popupShape
+import com.xxxx.emby_tv.ui.components.popupSize
+import com.xxxx.emby_tv.ui.components.popupAlignment
 import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -338,11 +341,11 @@ private fun OfflineItemDialog(item: OfflineItem, onDismiss: () -> Unit, onPlay: 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(
             modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)).dismissOnOutsideTap(onDismiss),
-            contentAlignment = Alignment.Center
+            contentAlignment = popupAlignment()
         ) {
             androidx.tv.material3.Surface(
-                modifier = Modifier.blockTaps().padding(16.dp).width(560.dp).heightIn(max = 560.dp),
-                shape = RoundedCornerShape(20.dp),
+                modifier = Modifier.popupSize(560.dp, tvMaxHeight = 560.dp).blockTaps(),
+                shape = popupShape(20.dp),
                 colors = SurfaceDefaults.colors(containerColor = com.xxxx.emby_tv.ui.theme.panelColor(Color(0xFF1C1C1C)), contentColor = Color.White)
             ) {
                 Column(modifier = Modifier.padding(20.dp).verticalScroll(rememberScrollState())) {
@@ -448,11 +451,11 @@ private fun SeriesGroupDialog(
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(
             modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)).dismissOnOutsideTap(onDismiss),
-            contentAlignment = Alignment.Center
+            contentAlignment = popupAlignment()
         ) {
             androidx.tv.material3.Surface(
-                modifier = Modifier.blockTaps().padding(16.dp).width(480.dp),
-                shape = RoundedCornerShape(20.dp),
+                modifier = Modifier.popupSize(480.dp).blockTaps(),
+                shape = popupShape(20.dp),
                 colors = SurfaceDefaults.colors(containerColor = com.xxxx.emby_tv.ui.theme.panelColor(Color(0xFF1C1C1C)), contentColor = Color.White)
             ) {
                 Column(modifier = Modifier.padding(20.dp).verticalScroll(rememberScrollState())) {
@@ -524,7 +527,7 @@ private fun ActionButton(
         Row(modifier = Modifier.padding(horizontal = 16.dp).fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp))
             Spacer(modifier = Modifier.width(12.dp))
-            Text(label, fontSize = 16.sp, maxLines = 1)
+            Text(label, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

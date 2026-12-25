@@ -39,6 +39,24 @@ object DeviceProfile {
 /** true on TVs and projectors (remote control), false on phones and tablets (touch). */
 val LocalIsTv = staticCompositionLocalOf { true }
 
+/** The real screen density on phones (the TV layouts are scaled down, see [MobileAdaptation]). */
+private val LocalNativeDensity = staticCompositionLocalOf<Density?> { null }
+
+/** Phone or tablet held upright. */
+@Composable
+fun isTouchPortrait(): Boolean {
+    val c = LocalConfiguration.current
+    return !LocalIsTv.current && c.screenHeightDp > c.screenWidthDp
+}
+
+/** Fork: normal phone text and button sizes, for the screens that have a real mobile layout. */
+@Composable
+fun NativeDensity(content: @Composable () -> Unit) {
+    val native = LocalNativeDensity.current
+    if (native == null) content()
+    else CompositionLocalProvider(LocalDensity provides native, content = content)
+}
+
 /** The app's layouts were designed for a ~960x540 dp TV screen. */
 private const val TV_DESIGN_SHORT_SIDE_DP = 540f
 
@@ -62,7 +80,7 @@ fun MobileAdaptation(content: @Composable () -> Unit) {
     val scaled = remember(density, factor) {
         Density(density.density * factor, density.fontScale)
     }
-    CompositionLocalProvider(LocalIsTv provides false, LocalDensity provides scaled) {
+    CompositionLocalProvider(LocalIsTv provides false, LocalNativeDensity provides density, LocalDensity provides scaled) {
         Box(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             content()
         }

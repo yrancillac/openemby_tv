@@ -160,13 +160,15 @@ fun SearchScreen(
         searchInputFocusRequester.requestFocus()
     }
 
+    val isTv = LocalIsTv.current
     Row(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 32.dp, vertical = 24.dp)
+            .padding(horizontal = if (isTv) 32.dp else 16.dp, vertical = if (isTv) 24.dp else 16.dp)
     ) {
         // Left Sidebar: Account List
-        if (sortedAccounts.isNotEmpty()) {
+        // Fork: TV only. It took half of a phone screen; phones get account chips above the results
+        if (isTv && sortedAccounts.isNotEmpty()) {
             LazyColumn(
                 modifier = Modifier
                     .width(250.dp)
@@ -382,7 +384,7 @@ fun SearchScreen(
                 Surface(
                     onClick = { showSearchDialog = true },
                     modifier = Modifier
-                        .width(300.dp)
+                        .then(if (isTv) Modifier.width(300.dp) else Modifier.weight(1f))
                         .height(56.dp)
                         .focusRequester(searchInputFocusRequester)
                         .onFocusChanged {
@@ -436,7 +438,7 @@ fun SearchScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.width(24.dp))
+                Spacer(modifier = Modifier.width(if (isTv) 24.dp else 12.dp))
                 // Search Results Info
                 if (searchResults != null) {
                     val progressText = if (isSearching) {
@@ -454,6 +456,24 @@ fun SearchScreen(
                 }
             }
 
+            if (!isTv && sortedAccounts.size > 1) {
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    item {
+                        AccountChip(stringResource(R.string.all_accounts), searchViewModel.filterAccount == null) {
+                            searchViewModel.setAccountFilter(null)
+                        }
+                    }
+                    itemsIndexed(sortedAccounts, key = { _, acc -> acc.id }) { _, account ->
+                        AccountChip(
+                            account.displayName.ifEmpty { account.username },
+                            searchViewModel.filterAccount?.id == account.id
+                        ) { searchViewModel.setAccountFilter(account) }
+                    }
+                }
+            }
 
             // Search Results Grid
             if (searchResults == null && isSearching) {
@@ -560,6 +580,29 @@ fun SearchScreen(
                 searchViewModel.search(query)
             },
             onDismiss = { showSearchDialog = false }
+        )
+    }
+}
+
+/** Fork: account filter on phones and tablets. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun AccountChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = Color.White.copy(alpha = if (selected) 0.28f else 0.08f),
+            contentColor = Color.White,
+            focusedContainerColor = Color.White.copy(alpha = 0.28f),
+            focusedContentColor = Color.White
+        )
+    ) {
+        Text(
+            text = label,
+            fontSize = 16.sp,
+            maxLines = 1,
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)
         )
     }
 }

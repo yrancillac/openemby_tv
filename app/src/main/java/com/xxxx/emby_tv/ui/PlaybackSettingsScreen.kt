@@ -1,5 +1,7 @@
 package com.xxxx.emby_tv.ui
 
+import androidx.compose.foundation.layout.ColumnScope
+import com.xxxx.emby_tv.ui.components.MobilePage
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -130,42 +132,8 @@ fun PlaybackSettingsScreen(
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .onKeyEvent { event ->
-                if (event.key == Key.Back && event.type == KeyEventType.KeyUp) {
-                    onBack()
-                    true
-                } else false
-            },
-        contentAlignment = Alignment.Center
-    ) {
-        // 主卡片容器（同账号页）
-        Surface(
-            modifier = Modifier
-                .width(700.dp)
-                .heightIn(min = 400.dp, max = 620.dp),
-            shape = RoundedCornerShape(24.dp),
-            colors = androidx.tv.material3.SurfaceDefaults.colors(
-                containerColor = com.xxxx.emby_tv.ui.theme.panelColor(Color(0xFF161616).copy(alpha = 0.6f))
-            )
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(32.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.playback_settings),
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                )
-
-                Spacer(modifier = Modifier.height(20.dp))
-
+    // Fork: the list is shared by the TV card and the full-width page on phones and tablets
+    val options: @Composable ColumnScope.() -> Unit = {
                 LazyColumn(
                     modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(vertical = 4.dp),
@@ -501,6 +469,50 @@ fun PlaybackSettingsScreen(
                     }
                     item { Spacer(modifier = Modifier.height(12.dp)) }
                 }
+    }
+
+    if (!LocalIsTv.current) {
+        MobilePage(title = stringResource(R.string.playback_settings), onBack = onBack, scroll = false, content = options)
+        return
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .onKeyEvent { event ->
+                if (event.key == Key.Back && event.type == KeyEventType.KeyUp) {
+                    onBack()
+                    true
+                } else false
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        // 主卡片容器（同账号页）
+        Surface(
+            modifier = Modifier
+                .width(700.dp)
+                .heightIn(min = 400.dp, max = 620.dp),
+            shape = RoundedCornerShape(24.dp),
+            colors = androidx.tv.material3.SurfaceDefaults.colors(
+                containerColor = com.xxxx.emby_tv.ui.theme.panelColor(Color(0xFF161616).copy(alpha = 0.6f))
+            )
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(32.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.playback_settings),
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                )
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                options()
             }
         }
     }
@@ -511,7 +523,9 @@ private fun SectionTitle(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.secondary,
+        // Fork: the theme colour is unreadable on the gradient background (no dark card there)
+        color = if (!LocalIsTv.current || com.xxxx.emby_tv.ui.theme.GlassMode.enabled) Color.White.copy(alpha = 0.75f)
+        else MaterialTheme.colorScheme.secondary,
         fontWeight = FontWeight.Bold,
         fontSize = 14.sp,
         modifier = Modifier.padding(top = 10.dp, bottom = 2.dp)
@@ -532,9 +546,10 @@ private fun SettingOptionRow(
     focusRequester: FocusRequester? = null,
     onClick: () -> Unit
 ) {
+    val isTv = LocalIsTv.current
     var modifier = Modifier
         .fillMaxWidth()
-        .height(52.dp)
+        .then(if (isTv) Modifier.height(52.dp) else Modifier)
     if (isFirst && focusRequester != null) {
         modifier = modifier.focusRequester(focusRequester)
     }
@@ -561,18 +576,19 @@ private fun SettingOptionRow(
     ) {
         Row(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp),
+                .then(if (isTv) Modifier.fillMaxSize() else Modifier.fillMaxWidth().heightIn(min = 52.dp))
+                .padding(horizontal = 16.dp, vertical = if (isTv) 0.dp else 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
+                modifier = Modifier.weight(1f),
                 text = title,
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
                 ),
                 fontSize = 16.sp,
-                maxLines = 1
+                maxLines = if (isTv) 1 else 3
             )
             if (isSelected) {
                 Icon(

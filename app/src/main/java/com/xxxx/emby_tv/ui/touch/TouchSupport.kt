@@ -2,6 +2,10 @@
 
 package com.xxxx.emby_tv.ui.touch
 
+import com.xxxx.emby_tv.ui.LocalIsTv
+import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.BoxScope
@@ -63,18 +67,30 @@ fun Modifier.touchClickable(
     }
 )
 
+/**
+ * On phones and tablets nothing takes the focus while the screen is being touched: otherwise each
+ * page or popup opens with its first row painted as selected. A keyboard or gamepad still works
+ * (the system leaves touch mode on the first key press). TVs are not concerned.
+ */
+@Composable
+fun Modifier.noFocusInTouchMode(): Modifier {
+    if (LocalIsTv.current) return this
+    val inputMode = LocalInputModeManager.current
+    return focusProperties { canFocus = inputMode.inputMode != InputMode.Touch }
+}
+
 @Composable
 private fun touchModifier(enabled: Boolean, onClick: () -> Unit, onLongClick: (() -> Unit)?): Modifier {
     val click by rememberUpdatedState(onClick)
     val long by rememberUpdatedState(onLongClick)
     val hasLong = onLongClick != null
-    return remember(enabled, hasLong) {
+    return Modifier.noFocusInTouchMode().then(remember(enabled, hasLong) {
         Modifier.touchClickable(
             enabled = enabled,
             onLongClick = if (hasLong) ({ long?.invoke() }) else null,
             onClick = { click() }
         )
-    }
+    })
 }
 
 // ---------- Surface (plain, not clickable): pass-through so the explicit import keeps working ----------

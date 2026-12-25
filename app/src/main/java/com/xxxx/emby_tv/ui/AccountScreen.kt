@@ -1,5 +1,8 @@
 package com.xxxx.emby_tv.ui
 
+import com.xxxx.emby_tv.ui.components.popupShape
+import com.xxxx.emby_tv.ui.components.popupSize
+import com.xxxx.emby_tv.ui.components.popupAlignment
 import com.xxxx.emby_tv.ui.touch.blockTaps
 import com.xxxx.emby_tv.ui.touch.dismissOnOutsideTap
 import androidx.compose.foundation.BorderStroke
@@ -67,15 +70,19 @@ fun AccountScreen(
     }
 
     // 居中布局
+    val isTv = LocalIsTv.current
+    NativeDensity {
     Box(
         modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
+        contentAlignment = if (isTv) Alignment.Center else Alignment.TopCenter
     ) {
         // 主卡片容器 - 使用深色半透明背景与渐变背景形成对比
         Surface(
             modifier = Modifier
-                .width(700.dp)
-                .heightIn(min = 400.dp, max = 550.dp),
+                .then(
+                    if (isTv) Modifier.width(700.dp).heightIn(min = 400.dp, max = 550.dp)
+                    else Modifier.widthIn(max = 640.dp).fillMaxSize()
+                ),
             shape = RoundedCornerShape(24.dp),
             colors = SurfaceDefaults.colors(
                 containerColor = Color.Transparent
@@ -84,7 +91,7 @@ fun AccountScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(32.dp)
+                    .padding(if (isTv) 32.dp else 16.dp)
             ) {
                 // 标题
                 Text(
@@ -190,6 +197,8 @@ fun AccountScreen(
                 }
             }
         }
+    }
+
     }
 
     // 自动聚焦
@@ -344,14 +353,13 @@ private fun DeleteConfirmDialog(
     ) {
         Box(
             modifier = Modifier.fillMaxSize().dismissOnOutsideTap { onDismiss() },
-            contentAlignment = Alignment.Center
+            contentAlignment = popupAlignment()
         ) {
             Surface(
                 modifier = Modifier
-                    .blockTaps()
-                    .width(420.dp)
-                    .wrapContentHeight(),
-                shape = RoundedCornerShape(20.dp),
+                    .popupSize(420.dp)
+                    .blockTaps(),
+                shape = popupShape(20.dp),
                 border = Border(BorderStroke(1.dp, Color.White.copy(alpha = 0.15f))),
                 colors = SurfaceDefaults.colors(
                     containerColor = com.xxxx.emby_tv.ui.theme.panelColor(Color(0xFF1C1C1C)),

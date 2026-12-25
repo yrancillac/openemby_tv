@@ -1,3 +1,12 @@
+OpenEmby YaYa 2.0.30-yaya.19
+
+- Phones: every settings screen now uses the full width, with normal text sizes, a back button and scrolling. The theme picker shows 2 wide cards per row and marks the current theme.
+- Phones: menus and popups open as a card at the bottom of the screen (main menu, long-press menu, sort, downloads, accounts, offline player options).
+- Phones: player controls on two centred rows with bigger buttons; the player menu uses the full width, the active tab is highlighted and scrolled into view, and the buffer values can be changed by tapping.
+- Phones: login, proxy, search and online subtitles without the QR code column (useless on the phone itself). The library filters can be swiped.
+- Touch screens: pages and popups no longer open with their first row painted as selected.
+- Liquid Glass: text input popup readable (its buttons were white on white), glass style for the switches.
+
 OpenEmby YaYa 2.0.30-yaya.18
 
 - Downloads: the focused card is no longer cut at the left edge (rounded corners and zoom now fully visible), and "Continue watching" cards have the same size as the grid.

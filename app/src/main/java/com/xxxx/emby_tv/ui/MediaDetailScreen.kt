@@ -197,9 +197,10 @@ fun MediaDetailScreen(
                     .padding(horizontal = 24.dp, vertical = 24.dp)
             ) {
                 // Header Section
+                val portrait = isTouchPortrait()
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(32.dp)
+                    horizontalArrangement = Arrangement.spacedBy(if (portrait) 20.dp else 32.dp)
                 ) {
                     // Poster
                     Box(
@@ -230,16 +231,18 @@ fun MediaDetailScreen(
                     ) {
                         Text(
                             text = mediaInfo.name ?: "",
-                            style = MaterialTheme.typography.displaySmall.copy(
+                            style = (if (portrait) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.displaySmall).copy(
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White
                             )
                         )
 
                         // Meta Pills Row
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                        // Fork: wraps on a phone instead of cutting the last ones
+                        @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                        androidx.compose.foundation.layout.FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(if (portrait) 8.dp else 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             val year = mediaInfo.productionYear?.toString()
                             if (!year.isNullOrEmpty()) MetaPill(year)

@@ -1,6 +1,7 @@
 package com.xxxx.emby_tv.ui.components
 
 
+import androidx.compose.foundation.horizontalScroll
 import com.xxxx.emby_tv.ui.touch.blockTaps
 import com.xxxx.emby_tv.ui.touch.dismissOnOutsideTap
 import androidx.compose.foundation.BorderStroke
@@ -200,9 +201,16 @@ fun PlayerMenu(
                     // Tabs
                     // contentPadding：TV 材质聚焦默认放大 1.1x，用内容边距给两端
                     // 聚焦的 Tab 留绘制空间，避免被 LazyRow 主轴裁切
+                    // Fork: no focus on touch screens, so the active tab is scrolled into view here
+                    val touch = !com.xxxx.emby_tv.ui.LocalIsTv.current
+                    val tabsState = rememberLazyListState()
+                    LaunchedEffect(selectedTab) {
+                        if (touch) tabsState.animateScrollToItem((selectedTab - 1).coerceAtLeast(0))
+                    }
                     LazyRow(
+                        state = tabsState,
                         modifier = Modifier.fillMaxWidth(),
-                        contentPadding = PaddingValues(20.dp),
+                        contentPadding = PaddingValues(if (com.xxxx.emby_tv.ui.LocalIsTv.current) 20.dp else 12.dp),
                         horizontalArrangement = Arrangement.Start
                     ) {
                         itemsIndexed(tabs) { index, title ->
@@ -236,10 +244,11 @@ fun PlayerMenu(
                                     },
                                 shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(50)),
                                 colors = ClickableSurfaceDefaults.colors(
-                                    containerColor = if (isSelected) TvMaterialTheme.colorScheme.surfaceVariant.copy(
+                                    containerColor = if (isSelected && touch) TvMaterialTheme.colorScheme.secondary
+                                    else if (isSelected) TvMaterialTheme.colorScheme.surfaceVariant.copy(
                                         alpha = 0.5f
                                     ) else Color.Transparent,
-                                    contentColor = if (isSelected) TvMaterialTheme.colorScheme.onSurfaceVariant else Color.White,
+                                    contentColor = if (isSelected && !touch) TvMaterialTheme.colorScheme.onSurfaceVariant else Color.White,
                                     focusedContainerColor = TvMaterialTheme.colorScheme.secondary,
                                     focusedContentColor = TvMaterialTheme.colorScheme.onSecondary
                                 )
@@ -378,7 +387,7 @@ fun InfoTab(
 
     Column(
         modifier = Modifier
-            .padding(horizontal = 50.dp)
+            .padding(horizontal = panelSideMargin(50.dp))
             .fillMaxWidth()
             .verticalScroll(scrollState)
     ) {
@@ -627,19 +636,7 @@ fun SubtitleTimeOffsetRow(timeOffsetMs: Long, onTimeOffsetChange: (Long) -> Unit
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(R.string.subtitle_sync),
-                style = TvMaterialTheme.typography.titleMedium,
-                color = Color.White,
-                fontWeight = FontWeight.Bold
-            )
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        LabeledControls(stringResource(R.string.subtitle_sync)) {
                 OffsetButton(
                     text = stringResource(R.string.subtitle_earlier),
                     enabled = steps > -SUBTITLE_SYNC_MAX_STEPS
@@ -668,13 +665,13 @@ fun SubtitleTimeOffsetRow(timeOffsetMs: Long, onTimeOffsetChange: (Long) -> Unit
 
                 Spacer(modifier = Modifier.width(12.dp))
 
-                OffsetButton(
+                // Fork: on touch screens only shown when there is something to reset
+                if (!isDefault || com.xxxx.emby_tv.ui.LocalIsTv.current) OffsetButton(
                     text = stringResource(R.string.reset_default),
                     enabled = !isDefault
                 ) {
                     onTimeOffsetChange(0L)
                 }
-            }
         }
     }
 }
@@ -691,19 +688,7 @@ fun SubtitleOffsetRow(bottomPadding: Float, onBottomPaddingChange: (Float) -> Un
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(R.string.subtitle_position),
-                style = TvMaterialTheme.typography.titleMedium,
-                color = Color.White,
-                fontWeight = FontWeight.Bold
-            )
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        LabeledControls(stringResource(R.string.subtitle_position)) {
                 OffsetButton(
                     text = stringResource(R.string.subtitle_move_down),
                     enabled = steps > 0
@@ -732,13 +717,13 @@ fun SubtitleOffsetRow(bottomPadding: Float, onBottomPaddingChange: (Float) -> Un
 
                 Spacer(modifier = Modifier.width(12.dp))
 
-                OffsetButton(
+                // Fork: on touch screens only shown when there is something to reset
+                if (!isDefault || com.xxxx.emby_tv.ui.LocalIsTv.current) OffsetButton(
                     text = stringResource(R.string.reset_default),
                     enabled = !isDefault
                 ) {
                     onBottomPaddingChange(0.08f)
                 }
-            }
         }
 
         Text(
@@ -765,19 +750,7 @@ fun HdrSubtitleBrightnessRow(brightness: Float, onBrightnessChange: (Float) -> U
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(R.string.hdr_subtitle_brightness),
-                style = TvMaterialTheme.typography.titleMedium,
-                color = Color.White,
-                fontWeight = FontWeight.Bold
-            )
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        LabeledControls(stringResource(R.string.hdr_subtitle_brightness)) {
                 OffsetButton(
                     text = stringResource(R.string.subtitle_dimmer),
                     enabled = steps > HDR_SUBTITLE_BRIGHTNESS_MIN_STEPS
@@ -806,13 +779,13 @@ fun HdrSubtitleBrightnessRow(brightness: Float, onBrightnessChange: (Float) -> U
 
                 Spacer(modifier = Modifier.width(12.dp))
 
-                OffsetButton(
+                // Fork: on touch screens only shown when there is something to reset
+                if (!isDefault || com.xxxx.emby_tv.ui.LocalIsTv.current) OffsetButton(
                     text = stringResource(R.string.reset_default),
                     enabled = !isDefault
                 ) {
                     onBrightnessChange(HDR_SUBTITLE_BRIGHTNESS_DEFAULT)
                 }
-            }
         }
 
         Text(
@@ -956,7 +929,7 @@ private fun SubtitleTrackList(
     onSearchOnline: () -> Unit,
     onEntryFocused: () -> Unit = {},
 ) {
-    LazyColumn(contentPadding = PaddingValues(horizontal = 150.dp)) {
+    LazyColumn(contentPadding = PaddingValues(horizontal = panelSideMargin(150.dp))) {
         item {
             OnlineSubtitleEntryRow(
                 focusRequester = entryFocusRequester,
@@ -1056,7 +1029,7 @@ private fun SubtitleTrackList(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(title)
+                    Text(title, modifier = Modifier.weight(1f))
                     if (isSelected) Icon(
                         Icons.Default.Check,
                         null,
@@ -1540,7 +1513,7 @@ private fun OnlineSubtitleSearchPanel(
     val thunderLabel = stringResource(R.string.subtitle_source_thunder)
     val openSubsLabel = stringResource(R.string.subtitle_source_opensubtitles)
 
-    LazyColumn(contentPadding = PaddingValues(horizontal = 150.dp)) {
+    LazyColumn(contentPadding = PaddingValues(horizontal = panelSideMargin(150.dp))) {
         item {
             Surface(
                 onClick = onBack,
@@ -1586,6 +1559,7 @@ private fun OnlineSubtitleSearchPanel(
         // ===== 来源切换：服务器 / 在线字幕站 =====
         item {
             Row(
+                modifier = if (com.xxxx.emby_tv.ui.LocalIsTv.current) Modifier else Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -2177,12 +2151,13 @@ private fun LanguageSelectDialog(
         Surface(
             shape = RoundedCornerShape(16.dp),
             colors = SurfaceDefaults.colors(
-                containerColor = Color(0xFF202020).copy(alpha = 0.96f),
+                containerColor = com.xxxx.emby_tv.ui.theme.panelColor(Color(0xFF202020).copy(alpha = 0.96f)),
                 contentColor = Color.White
             ),
-            modifier = Modifier
+            modifier = if (com.xxxx.emby_tv.ui.LocalIsTv.current) Modifier
                 .padding(60.dp)
                 .widthIn(min = 420.dp, max = 600.dp)
+            else Modifier.popupSize(600.dp)
         ) {
             Column(modifier = Modifier.padding(24.dp)) {
                 Text(
@@ -2267,13 +2242,15 @@ private fun QrCodeDialog(
         Surface(
             shape = RoundedCornerShape(16.dp),
             colors = SurfaceDefaults.colors(
-                containerColor = Color(0xFF202020).copy(alpha = 0.95f),
+                containerColor = com.xxxx.emby_tv.ui.theme.panelColor(Color(0xFF202020).copy(alpha = 0.95f)),
                 contentColor = Color.White
             ),
-            modifier = Modifier.padding(40.dp)
+            modifier = if (com.xxxx.emby_tv.ui.LocalIsTv.current) Modifier.padding(40.dp) else Modifier.popupSize(480.dp)
         ) {
             Column(
-                modifier = Modifier.padding(32.dp),
+                modifier = Modifier
+                    .padding(popupPadding(32.dp))
+                    .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
@@ -2849,7 +2826,7 @@ private fun subtitleDownloadErrorMessage(
 
 @Composable
 fun AudioTab(tracks: List<MediaStreamDto>, selectedIndex: Int, onSelect: (Int) -> Unit) {
-    LazyColumn(contentPadding = PaddingValues(horizontal = 150.dp)) {
+    LazyColumn(contentPadding = PaddingValues(horizontal = panelSideMargin(150.dp))) {
 
         items(tracks) { track ->
             val index = (track.index) ?: -1
@@ -2882,7 +2859,7 @@ fun AudioTab(tracks: List<MediaStreamDto>, selectedIndex: Int, onSelect: (Int) -
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(title)
+                    Text(title, modifier = Modifier.weight(1f))
                     if (isSelected) Icon(
                         Icons.Default.Check,
                         null,
@@ -2898,7 +2875,7 @@ fun AudioTab(tracks: List<MediaStreamDto>, selectedIndex: Int, onSelect: (Int) -
 fun SpeedTab(currentSpeed: Float, onChange: (Float) -> Unit) {
     val speeds = listOf(0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f, 3.0f, 4.0f)
     val normalLabel = stringResource(R.string.speed_normal)
-    LazyColumn(contentPadding = PaddingValues(horizontal = 150.dp)) {
+    LazyColumn(contentPadding = PaddingValues(horizontal = panelSideMargin(150.dp))) {
         items(speeds) { speed ->
             val isSelected = currentSpeed == speed
             val label = if (speed == 1.0f) "1.0x ($normalLabel)" else "${speed}x"
@@ -2950,7 +2927,7 @@ fun PlaybackCorrectionTab(current: Int, onChange: (Int) -> Unit) {
         6 to "6 Mbps",
         3 to "3 Mbps",
     )
-    LazyColumn(contentPadding = PaddingValues(horizontal = 150.dp)) {
+    LazyColumn(contentPadding = PaddingValues(horizontal = panelSideMargin(150.dp))) {
         item {
             Text(
                 stringResource(R.string.player_quality_hint),
@@ -3011,7 +2988,7 @@ fun PlayModeTab(current: Int, onChange: (Int) -> Unit, isSeries: Boolean = true)
         stringResource(R.string.loop_off)
     )
     val values = if (isSeries) listOf(0, 1, 2) else listOf(1, 2)
-    LazyColumn(contentPadding = PaddingValues(horizontal = 150.dp)) {
+    LazyColumn(contentPadding = PaddingValues(horizontal = panelSideMargin(150.dp))) {
         itemsIndexed(modes) { index, title ->
             val value = values[index]
             val isSelected = current == value
@@ -3098,7 +3075,7 @@ fun IntroSkipTab(
         true to stringResource(R.string.auto_skip_intro)
     )
 
-    LazyColumn(contentPadding = PaddingValues(horizontal = 150.dp)) {
+    LazyColumn(contentPadding = PaddingValues(horizontal = panelSideMargin(150.dp))) {
         items(options) { (value, label) ->
             MarkerOptionRow(
                 label = label,
@@ -3239,7 +3216,7 @@ fun VersionTab(
     currentSourceId: String?,
     onSelect: (MediaSourceInfoDto) -> Unit,
 ) {
-    LazyColumn(contentPadding = PaddingValues(horizontal = 150.dp)) {
+    LazyColumn(contentPadding = PaddingValues(horizontal = panelSideMargin(150.dp))) {
         items(sources) { source ->
             val isSelected = source.id != null && source.id == currentSourceId
             val title = source.name?.takeIf { it.isNotBlank() }
@@ -3323,7 +3300,7 @@ fun ExternalPlayerTab(
         loaded = true
     }
 
-    LazyColumn(contentPadding = PaddingValues(horizontal = 150.dp)) {
+    LazyColumn(contentPadding = PaddingValues(horizontal = panelSideMargin(150.dp))) {
         item {
             val label = stringResource(R.string.external_player_system)
             Surface(

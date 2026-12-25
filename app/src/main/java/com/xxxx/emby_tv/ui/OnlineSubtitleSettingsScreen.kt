@@ -1,5 +1,13 @@
 package com.xxxx.emby_tv.ui
 
+import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.Icons
+import android.net.Uri
+import android.content.Intent
+import com.xxxx.emby_tv.ui.components.MenuListItem
+import com.xxxx.emby_tv.ui.components.settingsWidth
+import com.xxxx.emby_tv.ui.components.SettingsToggleRow
+import com.xxxx.emby_tv.ui.components.SettingsPage
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -119,34 +127,20 @@ fun OnlineSubtitleSettingsScreen(
         onDispose { localServer?.stop() }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 48.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = stringResource(R.string.online_subtitle_settings),
-            style = MaterialTheme.typography.headlineMedium,
-            color = Color.White,
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
+    val isTv = LocalIsTv.current
+    SettingsPage(title = stringResource(R.string.online_subtitle_settings), onBack = onBack, tvTitleGap = 8.dp) {
         Text(
             text = stringResource(R.string.online_subtitle_settings_desc),
             style = MaterialTheme.typography.bodyMedium,
             color = Color.White.copy(alpha = 0.6f),
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(0.6f)
+            modifier = Modifier.settingsWidth(0.6f)
         )
 
-        Spacer(modifier = Modifier.height(28.dp))
+        Spacer(modifier = Modifier.height(if (isTv) 28.dp else 20.dp))
 
         // 迅雷字幕开关
-        OnlineSubtitleToggleRow(
+        SettingsToggleRow(
             label = stringResource(R.string.online_subtitle_thunder),
             description = stringResource(R.string.online_subtitle_thunder_desc),
             enabled = thunderEnabled,
@@ -155,7 +149,7 @@ fun OnlineSubtitleSettingsScreen(
                 prefs.thunderSubtitleEnabled = thunderEnabled
             },
             modifier = Modifier
-                .fillMaxWidth(0.6f)
+                .settingsWidth(0.6f)
                 .focusRequester(thunderFocusRequester)
                 .onKeyEvent { keyEvent ->
                     if (keyEvent.type == KeyEventType.KeyDown && keyEvent.key == Key.Back) {
@@ -168,7 +162,7 @@ fun OnlineSubtitleSettingsScreen(
         Spacer(modifier = Modifier.height(12.dp))
 
         // OpenSubtitles 开关
-        OnlineSubtitleToggleRow(
+        SettingsToggleRow(
             label = stringResource(R.string.online_subtitle_opensubtitles),
             description = stringResource(R.string.online_subtitle_opensubtitles_desc),
             enabled = openSubtitlesEnabled && apiKey.isNotBlank(),
@@ -185,14 +179,14 @@ fun OnlineSubtitleSettingsScreen(
                     prefs.openSubtitlesEnabled = openSubtitlesEnabled
                 }
             },
-            modifier = Modifier.fillMaxWidth(0.6f)
+            modifier = Modifier.settingsWidth(0.6f)
         )
 
         Spacer(modifier = Modifier.height(12.dp))
 
         // API Key 状态 + 清除
         Row(
-            modifier = Modifier.fillMaxWidth(0.6f),
+            modifier = Modifier.settingsWidth(0.6f),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -201,7 +195,8 @@ fun OnlineSubtitleSettingsScreen(
                         if (apiKey.isBlank()) stringResource(R.string.opensubtitles_key_not_configured)
                         else stringResource(R.string.opensubtitles_key_configured) + " (${apiKey.take(4)}****)",
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.8f)
+                color = Color.White.copy(alpha = 0.8f),
+                modifier = Modifier.weight(1f)
             )
             if (apiKey.isNotBlank()) {
                 Surface(
@@ -238,7 +233,24 @@ fun OnlineSubtitleSettingsScreen(
         Spacer(modifier = Modifier.height(32.dp))
 
         // 扫码录入 Key
-        if (qrCodeBitmap != null) {
+        if (!isTv) {
+            // Fork: no QR code on the phone itself: open the same page in its browser
+            MenuListItem(
+                text = stringResource(R.string.opensubtitles_enter_key),
+                icon = Icons.Filled.Key,
+                onClick = {
+                    localServer?.let {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse("http://127.0.0.1:${it.listeningPort}"))
+                            )
+                        }
+                    }
+                },
+                primaryColor = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.fillMaxWidth()
+            )
+        } else if (qrCodeBitmap != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Image(
                     bitmap = qrCodeBitmap!!,
@@ -265,61 +277,6 @@ fun OnlineSubtitleSettingsScreen(
             }
         } else {
             CircularProgressIndicator(color = Color.White)
-        }
-    }
-}
-
-/** 带描述与状态点的开关行 */
-@OptIn(ExperimentalTvMaterial3Api::class)
-@Composable
-private fun OnlineSubtitleToggleRow(
-    label: String,
-    description: String,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        onClick = onClick,
-        shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(12.dp)),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = Color.White.copy(alpha = if (enabled) 0.12f else 0.05f),
-            contentColor = Color.White,
-            focusedContainerColor = MaterialTheme.colorScheme.secondary,
-            focusedContentColor = MaterialTheme.colorScheme.onSecondary
-        ),
-        modifier = modifier
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.6f)
-                )
-            }
-            Spacer(modifier = Modifier.width(16.dp))
-            // 状态指示点（样式与按键设置页一致）
-            Box(
-                modifier = Modifier
-                    .size(12.dp)
-                    .background(
-                        if (enabled) MaterialTheme.colorScheme.secondary
-                        else Color.White.copy(alpha = 0.2f),
-                        CircleShape
-                    )
-            )
         }
     }
 }

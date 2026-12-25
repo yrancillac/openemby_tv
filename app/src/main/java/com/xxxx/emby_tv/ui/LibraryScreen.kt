@@ -1,5 +1,11 @@
 package com.xxxx.emby_tv.ui
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import com.xxxx.emby_tv.ui.components.popupPadding
+import com.xxxx.emby_tv.ui.components.popupShape
+import com.xxxx.emby_tv.ui.components.popupSize
+import com.xxxx.emby_tv.ui.components.popupAlignment
 import com.xxxx.emby_tv.ui.touch.blockTaps
 import com.xxxx.emby_tv.ui.touch.dismissOnOutsideTap
 import com.xxxx.emby_tv.ui.components.BuildItem
@@ -167,6 +173,8 @@ fun LibraryScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                // Fork: the filters don't all fit on a phone, swipe to see the others
+                .then(if (LocalIsTv.current) Modifier else Modifier.horizontalScroll(rememberScrollState()))
                 .padding(bottom = 12.dp),
             horizontalArrangement = Arrangement.Start,
             verticalAlignment = Alignment.CenterVertically
@@ -356,14 +364,13 @@ private fun SortDialog(
     ) {
         Box(
             modifier = Modifier.fillMaxSize().dismissOnOutsideTap { onDismiss() },
-            contentAlignment = Alignment.Center
+            contentAlignment = popupAlignment()
         ) {
             Surface(
                 modifier = Modifier
-                    .blockTaps()
-                    .width(360.dp)
-                    .heightIn(max = 480.dp),
-                shape = RoundedCornerShape(16.dp),
+                    .popupSize(360.dp, tvMaxHeight = 480.dp)
+                    .blockTaps(),
+                shape = popupShape(16.dp),
                 colors = SurfaceDefaults.colors(
                     containerColor = com.xxxx.emby_tv.ui.theme.panelColor(Color(0xFF1A1A1A).copy(alpha = 0.95f)),
                     contentColor = Color.White
@@ -371,7 +378,7 @@ private fun SortDialog(
                 border = Border(BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)))
             ) {
                 Column(
-                    modifier = Modifier.padding(24.dp)
+                    modifier = Modifier.padding(popupPadding(24.dp))
                 ) {
                     Text(
                         text = stringResource(R.string.sort),

@@ -340,6 +340,7 @@
     <string name="opensubtitles_api_key">OpenSubtitles API Key</string>
     <string name="opensubtitles_key_saved">API key saved</string>
     <string name="opensubtitles_key_cleared">API key cleared</string>
+    <string name="opensubtitles_enter_key">Enter the API key</string>
     <string name="opensubtitles_scan_hint">Scan to enter API key</string>
     <string name="opensubtitles_key_configured">API key configured</string>
     <string name="opensubtitles_key_not_configured">Not configured</string>

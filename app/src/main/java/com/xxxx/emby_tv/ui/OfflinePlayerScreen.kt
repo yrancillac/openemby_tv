@@ -1,5 +1,6 @@
 package com.xxxx.emby_tv.ui
 
+import com.xxxx.emby_tv.ui.components.popupSize
 import android.content.Context
 import android.net.Uri
 import android.os.Handler
@@ -372,20 +373,21 @@ private fun OfflinePanel(
     }
     val firstFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     LaunchedEffect(tab) { delay(50); runCatching { firstFocus.requestFocus() } }
+    val portrait = isTouchPortrait()
     androidx.compose.ui.window.Dialog(
         onDismissRequest = onDismiss,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
     ) {
         androidx.compose.foundation.layout.Box(
             modifier = Modifier.fillMaxSize().dismissOnOutsideTap(onDismiss),
-            contentAlignment = androidx.compose.ui.Alignment.CenterEnd
+            contentAlignment = com.xxxx.emby_tv.ui.components.popupAlignment(tv = androidx.compose.ui.Alignment.CenterEnd)
         ) {
             androidx.tv.material3.Surface(
                 modifier = Modifier
-                    .blockTaps()
-                    .fillMaxHeight()
-                    .width(380.dp),
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp),
+                    .then(if (portrait) Modifier.popupSize(380.dp) else Modifier.fillMaxHeight().width(380.dp))
+                    .blockTaps(),
+                shape = if (portrait) com.xxxx.emby_tv.ui.components.popupShape(20.dp)
+                    else androidx.compose.foundation.shape.RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp),
                 colors = androidx.tv.material3.SurfaceDefaults.colors(containerColor = com.xxxx.emby_tv.ui.theme.panelColor(Color(0xF2161616)), contentColor = Color.White)
             ) {
                 androidx.compose.foundation.lazy.LazyColumn(

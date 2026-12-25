@@ -258,14 +258,14 @@ fun ItemActionsDialog(
                         true
                     }
                 },
-            contentAlignment = Alignment.CenterEnd
+            contentAlignment = popupAlignment(tv = Alignment.CenterEnd)
         ) {
             Surface(
                 modifier = Modifier
-                    .padding(24.dp)
-                    .blockTaps()
-                    .width(420.dp),
-                shape = RoundedCornerShape(16.dp),
+                    .then(if (com.xxxx.emby_tv.ui.LocalIsTv.current) Modifier.padding(24.dp) else Modifier)
+                    .popupSize(420.dp)
+                    .blockTaps(),
+                shape = popupShape(16.dp),
                 border = Border(BorderStroke(1.dp, Color.White.copy(alpha = 0.12f))),
                 colors = SurfaceDefaults.colors(
                     containerColor = com.xxxx.emby_tv.ui.theme.panelColor(Color(0xFF1B1B22).copy(alpha = 0.97f)),

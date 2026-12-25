@@ -1,5 +1,9 @@
 package com.xxxx.emby_tv.ui
 
+import androidx.compose.foundation.layout.ColumnScope
+import com.xxxx.emby_tv.ui.components.settingsWidth
+import com.xxxx.emby_tv.ui.components.SettingsToggleRow
+import com.xxxx.emby_tv.ui.components.MobilePage
 import android.annotation.SuppressLint
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
@@ -144,6 +148,146 @@ fun ProxySettingsScreen(
         }
     }
 
+    // Fork: shared by the TV layout (QR code + form) and the phone page (form only)
+    val form: @Composable ColumnScope.() -> Unit = {
+                Spacer(modifier = Modifier.height(10.dp))
+
+                SettingsToggleRow(
+                    label = if (proxyEnabled) stringResource(R.string.proxy_status_on) else stringResource(R.string.proxy_status_off),
+                    enabled = proxyEnabled,
+                    onClick = {
+                        proxyEnabled = !proxyEnabled
+                        prefs.proxyEnabled = proxyEnabled
+                        HttpClient.rebuildClient(context)
+                    },
+                    modifier = Modifier
+                        .settingsWidth(0.8f)
+                        .focusRequester(enableFocusRequester)
+                )
+
+                if (proxyEnabled) {
+                    Spacer(modifier = Modifier.height(15.dp))
+
+                    Text(
+                        text = stringResource(R.string.proxy_only_emby),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        modifier = Modifier
+                            .settingsWidth(0.8f)
+                            .padding(vertical = 4.dp)
+                    )
+
+                    Spacer(modifier = Modifier.height(15.dp))
+
+                    Row(
+                        modifier = Modifier.settingsWidth(0.8f),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        ProxyTypeButton(
+                            label = "HTTP",
+                            selected = proxyType == "http",
+                            onClick = { proxyType = "http" },
+                            modifier = Modifier.weight(1f)
+                        )
+                        ProxyTypeButton(
+                            label = "SOCKS5",
+                            selected = proxyType == "socks5",
+                            onClick = { proxyType = "socks5" },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(15.dp))
+
+                    Row(
+                        modifier = Modifier.settingsWidth(0.8f),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        ProxyTvInputButton(
+                            value = proxyHost,
+                            label = stringResource(R.string.proxy_host),
+                            onClick = { showHostDialog = true },
+                            modifier = Modifier.weight(1f)
+                        )
+                        ProxyTvInputButton(
+                            value = proxyPort,
+                            label = stringResource(R.string.proxy_port),
+                            onClick = { showPortDialog = true },
+                            modifier = Modifier.width(100.dp)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(15.dp))
+
+                    ProxyTvInputButton(
+                        value = proxyUsername,
+                        label = stringResource(R.string.proxy_username) + " (${context.getString(R.string.proxy_optional)})",
+                        onClick = { showUsernameDialog = true }
+                    )
+
+                    Spacer(modifier = Modifier.height(15.dp))
+
+                    ProxyTvInputButton(
+                        value = proxyPassword,
+                        label = stringResource(R.string.proxy_password) + " (${context.getString(R.string.proxy_optional)})",
+                        visualTransformation = PasswordVisualTransformation(),
+                        onClick = { showPasswordDialog = true }
+                    )
+
+                    Spacer(modifier = Modifier.height(30.dp))
+
+                    Button(
+                        onClick = {
+                            prefs.proxyEnabled = proxyEnabled
+                            prefs.proxyType = proxyType
+                            prefs.proxyHost = proxyHost
+                            prefs.proxyPort = proxyPort.toIntOrNull() ?: PreferencesManager.DEFAULT_PROXY_PORT
+                            prefs.proxyUsername = proxyUsername
+                            prefs.proxyPassword = proxyPassword
+                            HttpClient.rebuildClient(context)
+                            scope.launch {
+                                Toast.makeText(
+                                    context.applicationContext,
+                                    context.getString(R.string.proxy_saved),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                            onBack()
+                        },
+                        modifier = Modifier
+                            .settingsWidth(0.8f)
+                            .height(56.dp)
+                            .focusRequester(saveFocusRequester)
+                            .onKeyEvent { keyEvent ->
+                                if (keyEvent.type == KeyEventType.KeyDown && keyEvent.key == Key.Back) {
+                                    onBack()
+                                    true
+                                } else false
+                            },
+                        colors = ButtonDefaults.colors(
+                            focusedContainerColor = MaterialTheme.colorScheme.primary,
+                            focusedContentColor = MaterialTheme.colorScheme.onPrimary,
+                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.3f),
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        shape = ButtonDefaults.shape()
+                    ) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = stringResource(R.string.proxy_save),
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                        }
+                    }
+                }
+    }
+
+    if (!LocalIsTv.current) {
+        MobilePage(title = stringResource(R.string.proxy_settings), onBack = onBack, content = form)
+    } else {
     Row(
         modifier = Modifier.fillMaxSize(),
         verticalAlignment = Alignment.CenterVertically
@@ -206,139 +350,9 @@ fun ProxySettingsScreen(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Spacer(modifier = Modifier.height(10.dp))
-
-                ProxySwitchRow(
-                    enabled = proxyEnabled,
-                    onClick = {
-                        proxyEnabled = !proxyEnabled
-                        prefs.proxyEnabled = proxyEnabled
-                        HttpClient.rebuildClient(context)
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth(0.8f)
-                        .focusRequester(enableFocusRequester)
-                )
-
-                if (proxyEnabled) {
-                    Spacer(modifier = Modifier.height(15.dp))
-
-                    Text(
-                        text = stringResource(R.string.proxy_only_emby),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                        modifier = Modifier
-                            .fillMaxWidth(0.8f)
-                            .padding(vertical = 4.dp)
-                    )
-
-                    Spacer(modifier = Modifier.height(15.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(0.8f),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        ProxyTypeButton(
-                            label = "HTTP",
-                            selected = proxyType == "http",
-                            onClick = { proxyType = "http" },
-                            modifier = Modifier.weight(1f)
-                        )
-                        ProxyTypeButton(
-                            label = "SOCKS5",
-                            selected = proxyType == "socks5",
-                            onClick = { proxyType = "socks5" },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(15.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(0.8f),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        ProxyTvInputButton(
-                            value = proxyHost,
-                            label = stringResource(R.string.proxy_host),
-                            onClick = { showHostDialog = true },
-                            modifier = Modifier.weight(1f)
-                        )
-                        ProxyTvInputButton(
-                            value = proxyPort,
-                            label = stringResource(R.string.proxy_port),
-                            onClick = { showPortDialog = true },
-                            modifier = Modifier.width(100.dp)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(15.dp))
-
-                    ProxyTvInputButton(
-                        value = proxyUsername,
-                        label = stringResource(R.string.proxy_username) + " (${context.getString(R.string.proxy_optional)})",
-                        onClick = { showUsernameDialog = true }
-                    )
-
-                    Spacer(modifier = Modifier.height(15.dp))
-
-                    ProxyTvInputButton(
-                        value = proxyPassword,
-                        label = stringResource(R.string.proxy_password) + " (${context.getString(R.string.proxy_optional)})",
-                        visualTransformation = PasswordVisualTransformation(),
-                        onClick = { showPasswordDialog = true }
-                    )
-
-                    Spacer(modifier = Modifier.height(30.dp))
-
-                    Button(
-                        onClick = {
-                            prefs.proxyEnabled = proxyEnabled
-                            prefs.proxyType = proxyType
-                            prefs.proxyHost = proxyHost
-                            prefs.proxyPort = proxyPort.toIntOrNull() ?: PreferencesManager.DEFAULT_PROXY_PORT
-                            prefs.proxyUsername = proxyUsername
-                            prefs.proxyPassword = proxyPassword
-                            HttpClient.rebuildClient(context)
-                            scope.launch {
-                                Toast.makeText(
-                                    context.applicationContext,
-                                    context.getString(R.string.proxy_saved),
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            }
-                            onBack()
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth(0.8f)
-                            .height(56.dp)
-                            .focusRequester(saveFocusRequester)
-                            .onKeyEvent { keyEvent ->
-                                if (keyEvent.type == KeyEventType.KeyDown && keyEvent.key == Key.Back) {
-                                    onBack()
-                                    true
-                                } else false
-                            },
-                        colors = ButtonDefaults.colors(
-                            focusedContainerColor = MaterialTheme.colorScheme.primary,
-                            focusedContentColor = MaterialTheme.colorScheme.onPrimary,
-                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.3f),
-                            contentColor = MaterialTheme.colorScheme.onSurface
-                        ),
-                        shape = ButtonDefaults.shape()
-                    ) {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = stringResource(R.string.proxy_save),
-                                style = MaterialTheme.typography.titleMedium
-                            )
-                        }
-                    }
-                }
+                form()
         }
+    }
     }
 
     if (showHostDialog) {
@@ -373,62 +387,6 @@ fun ProxySettingsScreen(
             onConfirm = { proxyPassword = it; showPasswordDialog = false },
             onDismiss = { showPasswordDialog = false }
         )
-    }
-}
-
-@OptIn(ExperimentalTvMaterial3Api::class)
-@Composable
-private fun ProxySwitchRow(
-    enabled: Boolean,
-    onClick: () -> Unit,
-    @SuppressLint("ModifierParameter") modifier: Modifier = Modifier
-) {
-    Surface(
-        onClick = onClick,
-        shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(12.dp)),
-        border = ClickableSurfaceDefaults.border(
-            border = Border(
-                BorderStroke(1.dp, Color.White.copy(alpha = 0.15f))
-            ),
-            focusedBorder = Border(BorderStroke(2.dp, MaterialTheme.colorScheme.primary))
-        ),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.15f),
-            contentColor = Color.White,
-            focusedContainerColor = MaterialTheme.colorScheme.primary,
-            focusedContentColor = MaterialTheme.colorScheme.onPrimary,
-            
-        ),
-        modifier = modifier.height(56.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = if (enabled) stringResource(R.string.proxy_status_on) else stringResource(R.string.proxy_status_off),
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium)
-            )
-            Box(
-                modifier = Modifier
-                    .size(52.dp, 28.dp)
-                    .background(
-                        if (enabled) Color(0xFF4CAF50) else MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.3f),
-                        RoundedCornerShape(14.dp)
-                    ),
-                contentAlignment = if (enabled) Alignment.CenterEnd else Alignment.CenterStart
-            ) {
-                Box(
-                    modifier = Modifier
-                        .padding(horizontal = 3.dp)
-                        .size(22.dp)
-                        .background(MaterialTheme.colorScheme.primary, CircleShape)
-                )
-            }
-        }
     }
 }
 
@@ -500,7 +458,7 @@ private fun ProxyTvInputButton(
             focusedContentColor = MaterialTheme.colorScheme.onPrimary,
         ),
         modifier = modifier
-            .fillMaxWidth(0.8f)
+            .settingsWidth(0.8f)
             .height(64.dp)
     ) {
         Column(

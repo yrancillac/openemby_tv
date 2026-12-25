@@ -1,5 +1,7 @@
 package com.xxxx.emby_tv.ui
 
+import com.xxxx.emby_tv.ui.components.settingsWidth
+import com.xxxx.emby_tv.ui.components.SettingsPage
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -63,30 +65,18 @@ fun SettingsScreen(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 48.dp)
-            .onKeyEvent { keyEvent ->
-                if (keyEvent.type == KeyEventType.KeyDown && keyEvent.key == Key.Back) {
-                    onBack()
-                    true
-                } else false
-            },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+    SettingsPage(
+        title = stringResource(R.string.settings),
+        onBack = onBack,
+        modifier = Modifier.onKeyEvent { keyEvent ->
+            if (keyEvent.type == KeyEventType.KeyDown && keyEvent.key == Key.Back) {
+                onBack()
+                true
+            } else false
+        }
     ) {
-        Text(
-            text = stringResource(R.string.settings),
-            style = MaterialTheme.typography.headlineMedium,
-            color = Color.White,
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(modifier = Modifier.height(32.dp))
-
         val itemModifier = Modifier
-            .fillMaxWidth(0.5f)
+            .settingsWidth(0.5f)
             .focusRequester(firstFocusRequester)
 
         MenuListItem(
@@ -103,7 +93,7 @@ fun SettingsScreen(
             icon = Icons.Filled.PlayCircle,
             onClick = { onNavigate("playback_settings") },
             primaryColor = primaryColor,
-            modifier = Modifier.fillMaxWidth(0.5f)
+            modifier = Modifier.settingsWidth(0.5f)
         )
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -112,7 +102,7 @@ fun SettingsScreen(
             icon = Icons.Filled.Settings,
             onClick = { onNavigate("proxy_settings") },
             primaryColor = primaryColor,
-            modifier = Modifier.fillMaxWidth(0.5f)
+            modifier = Modifier.settingsWidth(0.5f)
         )
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -121,7 +111,7 @@ fun SettingsScreen(
             icon = Icons.Filled.Keyboard,
             onClick = { onNavigate("key_settings") },
             primaryColor = primaryColor,
-            modifier = Modifier.fillMaxWidth(0.5f)
+            modifier = Modifier.settingsWidth(0.5f)
         )
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -130,7 +120,7 @@ fun SettingsScreen(
             icon = Icons.Filled.Lock,
             onClick = { onNavigate("security_settings") },
             primaryColor = primaryColor,
-            modifier = Modifier.fillMaxWidth(0.5f)
+            modifier = Modifier.settingsWidth(0.5f)
         )
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -139,7 +129,7 @@ fun SettingsScreen(
             icon = Icons.Filled.Subtitles,
             onClick = { onNavigate("online_subtitle_settings") },
             primaryColor = primaryColor,
-            modifier = Modifier.fillMaxWidth(0.5f)
+            modifier = Modifier.settingsWidth(0.5f)
         )
     }
 

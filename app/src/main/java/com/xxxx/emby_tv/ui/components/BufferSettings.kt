@@ -1,5 +1,7 @@
 package com.xxxx.emby_tv.ui.components
 
+import androidx.compose.foundation.shape.CircleShape
+import com.xxxx.emby_tv.ui.LocalIsTv
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -53,9 +55,9 @@ fun BufferSettingsTab(
 
     LazyColumn(
         modifier = Modifier
-            .padding(horizontal = 50.dp)
+            .padding(horizontal = if (LocalIsTv.current) 50.dp else 0.dp)
             .fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 150.dp)
+        contentPadding = PaddingValues(horizontal = panelSideMargin(150.dp))
     ) {
         item {
             Surface(
@@ -278,18 +280,15 @@ fun BufferSettingRow(
                 text = stringResource(nameResId),
                 style = TvMaterialTheme.typography.titleMedium,
                 color = Color.White,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f).padding(end = 8.dp)
             )
 
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
 
-                Text(
-                    text = "<",
-                    color = if (currentIndex > 0) Color.White else Color.Gray,
-                    fontSize = 20.sp
-                )
+                BufferArrow("<", enabled = currentIndex > 0) { decrementValue() }
 
 
                 Spacer(modifier = Modifier.width(16.dp))
@@ -339,11 +338,7 @@ fun BufferSettingRow(
                 Spacer(modifier = Modifier.width(16.dp))
 
 
-                Text(
-                    text = ">",
-                    color = if (currentIndex < options.size - 1) Color.White else Color.Gray,
-                    fontSize = 20.sp
-                )
+                BufferArrow(">", enabled = currentIndex < options.size - 1) { incrementValue() }
 
             }
         }
@@ -363,5 +358,27 @@ fun BufferSettingRow(
             style = TvMaterialTheme.typography.labelSmall,
             color = Color.White.copy(alpha = 0.5f)
         )
+    }
+}
+
+/** "<" / ">" around the value: plain text on TV (left / right keys), a round button to tap on touch screens. */
+@Composable
+private fun BufferArrow(text: String, enabled: Boolean, onClick: () -> Unit) {
+    val color = if (enabled) Color.White else Color.Gray
+    if (LocalIsTv.current) {
+        Text(text = text, color = color, fontSize = 20.sp)
+        return
+    }
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = ClickableSurfaceDefaults.shape(shape = CircleShape),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = Color.White.copy(alpha = 0.14f),
+            disabledContainerColor = Color.White.copy(alpha = 0.05f)
+        ),
+        modifier = Modifier.size(40.dp)
+    ) {
+        Text(text = text, color = color, fontSize = 18.sp, modifier = Modifier.align(Alignment.Center))
     }
 }
